@@ -122,20 +122,20 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
   };
 
   return (
-    <div className="app-container" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', background: 'var(--bg-color)', padding: '1.5rem' }}>
-      <div style={{ position: 'absolute', top: '1.5rem', right: '1.5rem', zIndex: 100 }}>
+    <div className="app-container login-page-container">
+      <div className="login-theme-toggle">
         <ThemeToggle />
       </div>
       <div 
         className="glass-panel animate-fade-in login-screen-card" 
         style={{ 
-          padding: '2.5rem', 
+          padding: '2.25rem', 
           maxWidth: '460px', 
           width: '100%', 
           textAlign: 'center', 
           display: 'flex', 
           flexDirection: 'column', 
-          gap: '1.25rem',
+          gap: '1.15rem',
           boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
           borderRadius: '16px'
         }}
@@ -145,7 +145,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           <img 
             src="/logo.png" 
             alt="Boardgame Manager Logo" 
-            style={{ width: '280px', maxWidth: '100%', height: 'auto', objectFit: 'contain', filter: 'drop-shadow(0px 0px 10px rgba(99,102,241,0.25))' }} 
+            className="login-logo"
           />
         </div>
         

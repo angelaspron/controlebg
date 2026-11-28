@@ -665,8 +665,8 @@ export function EditGameModal({
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 2 }}>
+          <div className="modal-form-row">
+            <div style={{ flex: '2 1 200px' }}>
               <label style={labelStyle}>Nome do Jogo *</label>
               <input
                 required
@@ -678,7 +678,7 @@ export function EditGameModal({
                 placeholder="Ex: Catan"
               />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 120px' }}>
               <label style={labelStyle}>BGG ID (Opcional)</label>
               <input
                 type="text"
@@ -691,7 +691,7 @@ export function EditGameModal({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
+          <div className="modal-form-row">
             <div style={{ flex: 1 }}>
               <label style={labelStyle}>Status</label>
               <select value={status} onChange={e => setStatus(e.target.value)} className="search-input" style={{ width: '100%' }}>
@@ -1219,8 +1219,8 @@ export function EditGameModal({
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div>
               <label style={labelStyle}>Valor Gasto (R$)</label>
               <input
                 type="number"
@@ -1301,31 +1301,31 @@ export function EditGameModal({
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Mín. Jogadores</label>
               <input type="number" min="1" value={minPlayers} onChange={e => setMinPlayers(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Máx. Jogadores</label>
               <input type="number" min="1" value={maxPlayers} onChange={e => setMaxPlayers(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Peso (1-5)</label>
               <input type="number" step="0.01" min="1" max="5" value={weight} onChange={e => setWeight(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Ano</label>
               <input type="number" value={yearPublished} onChange={e => setYearPublished(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Nota BGG</label>
               <input type="number" step="0.1" max="10" value={rating} onChange={e => setRating(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={labelStyle}>Nota Ludo</label>
               <input type="number" step="0.1" max="10" value={ludoRating} onChange={e => setLudoRating(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>

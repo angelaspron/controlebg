@@ -517,11 +517,11 @@ export function GameDetailsModal({
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '1.5rem 2rem' }}>
+        <div className="game-details-body">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-            <div>
-              <h2 style={{ fontSize: '1.8rem', fontWeight: 700, margin: '0 0 0.25rem 0', color: '#fff' }}>{game.name}</h2>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            <div style={{ minWidth: 0, flex: '1 1 260px' }}>
+              <h2 style={{ fontSize: 'clamp(1.3rem, 4vw, 1.8rem)', fontWeight: 700, margin: '0 0 0.35rem 0', color: '#fff', wordBreak: 'break-word' }}>{game.name}</h2>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem 0.75rem', color: 'var(--text-muted)', fontSize: '0.9rem', flexWrap: 'wrap' }}>
                 <span className={`game-type ${String(game.type || '').toLowerCase().includes('expans') ? 'expansion' : 'base'}`}>
                   {game.type || 'Base'}
                 </span>
@@ -669,7 +669,7 @@ export function GameDetailsModal({
           </div>
 
           {/* Key Stats Cards */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 130px), 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
             {/* Jogadores Suportados + Votação Ideal Comunitária */}
             {(game.minPlayers || game.maxPlayers || game.suggestedPlayers) && (
               <div style={{ background: 'rgba(255,255,255,0.04)', padding: '0.75rem 1rem', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.07)' }}>

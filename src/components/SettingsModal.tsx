@@ -153,7 +153,7 @@ export function SettingsModal({ isOpen, onClose, mapping, onSave, ludoToken, set
             </div>
           </div>
 
-          <div className="modal-footer" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="modal-footer" style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
             {onOpenHelp && (
               <button 
                 type="button" 
@@ -164,7 +164,7 @@ export function SettingsModal({ isOpen, onClose, mapping, onSave, ludoToken, set
                 Ver Tutorial Inicial
               </button>
             )}
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', marginLeft: 'auto' }}>
               <button type="button" className="btn" onClick={onClose}>
                 Cancelar
               </button>

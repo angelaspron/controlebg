@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import type { GameData } from '../types';
 import {
@@ -16,6 +16,13 @@ interface ReportsModalProps {
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
 export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: ReportsModalProps) {
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.innerWidth <= 640);
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth <= 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   
   // 1. Tipos de Jogo
   const typeData = useMemo(() => {
@@ -155,9 +162,9 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
           <X size={28} />
         </button>
         
-        <h2 style={{ marginBottom: '1.5rem', fontSize: '1.8rem', textAlign: 'center' }}>Estatísticas da Coleção</h2>
+        <h2 style={{ marginBottom: '1.25rem', fontSize: isMobile ? '1.35rem' : '1.8rem', textAlign: 'center', paddingRight: '2rem' }}>Estatísticas da Coleção</h2>
         
-        <div style={{ flex: 1, overflowY: 'auto', paddingRight: '0.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '2rem' }}>
+        <div className="reports-charts-grid">
           
           {/* Rastreamento de Partidas: Base vs Expansões x Jogado vs Não Jogado */}
           <div 
@@ -175,17 +182,17 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
             title={onOpenPlaysReport ? "Clique para abrir o relatório completo de partidas da Ludopedia" : undefined}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '8px' }}>
-              <h3 style={{ fontSize: '1.2rem', margin: 0, color: 'var(--text-muted)' }}>Partidas: Base vs Expansão (Jogados x Não Jogados)</h3>
+              <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', margin: 0, color: 'var(--text-muted)' }}>Partidas: Base vs Expansão (Jogados x Não Jogados)</h3>
               {onOpenPlaysReport && (
                 <span style={{ fontSize: '0.75rem', color: '#38bdf8', fontWeight: 600, background: 'rgba(56, 189, 248, 0.15)', padding: '2px 8px', borderRadius: '10px' }}>
                   Ver Relatório Completo →
                 </span>
               )}
             </div>
-            <div style={{ width: '100%', height: 300 }}>
+            <div style={{ width: '100%', height: isMobile ? 250 : 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={playedCrossData.filter(d => d.value > 0)} cx="50%" cy="50%" innerRadius={50} outerRadius={100} labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} dataKey="value">
+                  <Pie data={playedCrossData.filter(d => d.value > 0)} cx="50%" cy="50%" innerRadius={isMobile ? 35 : 50} outerRadius={isMobile ? 70 : 100} labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} dataKey="value">
                     {playedCrossData.map((entry, index) => <Cell key={`cross-cell-${index}`} fill={entry.color} />)}
                   </Pie>
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} />
@@ -196,11 +203,11 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
 
           {/* Tipo de Jogo */}
           <div className="glass-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'rgba(255,255,255,0.02)' }}>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Proporção: Base vs Expansões</h3>
-            <div style={{ width: '100%', height: 300 }}>
+            <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Proporção: Base vs Expansões</h3>
+            <div style={{ width: '100%', height: isMobile ? 250 : 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={typeData} cx="50%" cy="50%" labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} outerRadius={100} fill="#8884d8" dataKey="value">
+                  <Pie data={typeData} cx="50%" cy="50%" labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} outerRadius={isMobile ? 70 : 100} fill="#8884d8" dataKey="value">
                     {typeData.map((_entry, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} />
@@ -211,11 +218,11 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
 
           {/* Status */}
           <div className="glass-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'rgba(255,255,255,0.02)' }}>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Status da Coleção</h3>
-            <div style={{ width: '100%', height: 300 }}>
+            <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Status da Coleção</h3>
+            <div style={{ width: '100%', height: isMobile ? 250 : 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={statusData} cx="50%" cy="50%" labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} outerRadius={100} fill="#8884d8" dataKey="value">
+                  <Pie data={statusData} cx="50%" cy="50%" labelLine={false} label={({ name, percent }: { name?: string; percent?: number }) => `${name || ''} (${((percent || 0) * 100).toFixed(0)}%)`} outerRadius={isMobile ? 70 : 100} fill="#8884d8" dataKey="value">
                     {statusData.map((_entry, index) => <Cell key={`cell-${index}`} fill={COLORS[(index+2) % COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} />
@@ -226,13 +233,13 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
 
           {/* Preço Pago */}
           <div className="glass-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'rgba(255,255,255,0.02)' }}>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Faixas de Preço Pago</h3>
-            <div style={{ width: '100%', height: 300 }}>
+            <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Faixas de Preço Pago</h3>
+            <div style={{ width: '100%', height: isMobile ? 260 : 300 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={priceData} margin={{ top: 20, right: 30, left: 0, bottom: 25 }}>
+                <BarChart data={priceData} margin={{ top: 20, right: isMobile ? 12 : 30, left: isMobile ? -15 : 0, bottom: 25 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" angle={-25} textAnchor="end" height={60} />
-                  <YAxis stroke="rgba(255,255,255,0.5)" allowDecimals={false} />
+                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" angle={-25} textAnchor="end" height={60} tick={{ fontSize: isMobile ? 10 : 12 }} />
+                  <YAxis stroke="rgba(255,255,255,0.5)" allowDecimals={false} tick={{ fontSize: isMobile ? 10 : 12 }} />
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} cursor={{fill: 'rgba(255,255,255,0.05)'}} />
                   <Bar dataKey="quantidade" fill="#10b981" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -242,13 +249,13 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
 
           {/* Dificuldade */}
           <div className="glass-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center', background: 'rgba(255,255,255,0.02)' }}>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Dificuldade / Peso</h3>
-            <div style={{ width: '100%', height: 300 }}>
+            <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Dificuldade / Peso</h3>
+            <div style={{ width: '100%', height: isMobile ? 260 : 300 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={weightData} margin={{ top: 20, right: 30, left: 0, bottom: 25 }}>
+                <BarChart data={weightData} margin={{ top: 20, right: isMobile ? 12 : 30, left: isMobile ? -15 : 0, bottom: 25 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" angle={-15} textAnchor="end" height={60} />
-                  <YAxis stroke="rgba(255,255,255,0.5)" allowDecimals={false} />
+                  <XAxis dataKey="name" stroke="rgba(255,255,255,0.5)" angle={-15} textAnchor="end" height={60} tick={{ fontSize: isMobile ? 10 : 12 }} />
+                  <YAxis stroke="rgba(255,255,255,0.5)" allowDecimals={false} tick={{ fontSize: isMobile ? 10 : 12 }} />
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} cursor={{fill: 'rgba(255,255,255,0.05)'}} />
                   <Bar dataKey="quantidade" fill="#f59e0b" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -259,13 +266,13 @@ export function ReportsModal({ isOpen, onClose, games, onOpenPlaysReport }: Repo
 
           {/* Domínios */}
           <div className="glass-panel" style={{ padding: '1rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gridColumn: '1 / -1', background: 'rgba(255,255,255,0.02)' }}>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Top 10 Categorias e Mecânicas</h3>
-            <div style={{ width: '100%', height: 400 }}>
+            <h3 style={{ fontSize: isMobile ? '1rem' : '1.2rem', marginBottom: '1rem', color: 'var(--text-muted)' }}>Top 10 Categorias e Mecânicas</h3>
+            <div style={{ width: '100%', height: isMobile ? 340 : 400 }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={domainData} layout="vertical" margin={{ top: 20, right: 30, left: 100, bottom: 5 }}>
+                <BarChart data={domainData} layout="vertical" margin={{ top: 15, right: isMobile ? 16 : 30, left: isMobile ? 4 : 60, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" horizontal={true} vertical={false} />
-                  <XAxis type="number" stroke="rgba(255,255,255,0.5)" allowDecimals={false} />
-                  <YAxis dataKey="name" type="category" stroke="rgba(255,255,255,0.8)" width={200} tick={{fontSize: 12}} />
+                  <XAxis type="number" stroke="rgba(255,255,255,0.5)" allowDecimals={false} tick={{ fontSize: isMobile ? 10 : 12 }} />
+                  <YAxis dataKey="name" type="category" stroke="rgba(255,255,255,0.8)" width={isMobile ? 115 : 200} tick={{ fontSize: isMobile ? 10 : 12 }} />
                   <Tooltip contentStyle={{ backgroundColor: 'rgba(15,23,42,0.9)', borderColor: 'rgba(255,255,255,0.1)', color: '#fff' }} cursor={{fill: 'rgba(255,255,255,0.05)'}} />
                   <Bar dataKey="quantidade" fill="#6366f1" radius={[0, 4, 4, 0]} />
                 </BarChart>

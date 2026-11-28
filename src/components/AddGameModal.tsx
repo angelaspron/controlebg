@@ -284,7 +284,7 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Nome do Jogo *</label>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
               <input 
                 required
                 type="text" 
@@ -295,7 +295,7 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
                   setLudoId(undefined);
                 }}
                 className="search-input"
-                style={{ width: '100%' }}
+                style={{ flex: '1 1 180px', minWidth: 0 }}
                 placeholder="Ex: Catan"
               />
               <button 
@@ -411,8 +411,8 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
             )}
           </div>
           
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Status</label>
               <select 
                 value={status}
@@ -554,8 +554,8 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
             </label>
           </div>
           
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Valor Gasto (R$)</label>
               <input 
                 type="number" 
@@ -599,8 +599,8 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
             </div>
           )}
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>
                 {status === 'Desejo' ? 'Data nos Desejos' : 'Data de Entrada na Coleção'}
               </label>
@@ -626,31 +626,31 @@ export function AddGameModal({ isOpen, onClose, onAdd, ludoToken, bggToken }: Ad
             )}
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Mín. Jogadores</label>
               <input type="number" min="1" value={minPlayers} onChange={e => setMinPlayers(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Máx. Jogadores</label>
               <input type="number" min="1" value={maxPlayers} onChange={e => setMaxPlayers(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Peso (1-5)</label>
               <input type="number" step="0.01" min="1" max="5" value={weight} onChange={e => setWeight(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '1rem' }}>
-            <div style={{ flex: 1 }}>
+          <div className="modal-form-row">
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Ano</label>
               <input type="number" value={yearPublished} onChange={e => setYearPublished(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Nota BGG</label>
               <input type="number" step="0.1" max="10" value={rating} onChange={e => setRating(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: '1 1 110px' }}>
               <label style={{ display: 'block', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Nota Ludo</label>
               <input type="number" step="0.1" max="10" value={ludoRating} onChange={e => setLudoRating(e.target.value)} className="search-input" style={{ width: '100%' }} />
             </div>

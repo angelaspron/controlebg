@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Dices, Upload, Trash2, Search, Plus, Settings, DownloadCloud, FileSpreadsheet, PieChart, FileJson, Eye, EyeOff, Zap, X, Layers, Cloud, Sparkles } from 'lucide-react';
+import { Dices, Upload, Trash2, Search, Plus, Settings, DownloadCloud, FileSpreadsheet, PieChart, FileJson, Eye, EyeOff, Zap, X, Layers, Cloud, Sparkles, SlidersHorizontal, Menu } from 'lucide-react';
 import { useAuth } from './contexts/AuthContext';
 import { useCollection } from './hooks/useCollection';
 import { useSleeveStock } from './hooks/useSleeveStock';
@@ -98,6 +98,17 @@ function App() {
   const [showFinancials, setShowFinancials] = useState(true);
   const username = authUsername || (user?.email ? user.email.split('@')[0] : '');
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+  const [isMobileHeaderMenuOpen, setIsMobileHeaderMenuOpen] = useState(false);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
+
+  const activeFiltersCount = [
+    statusFilter !== 'Todos',
+    typeFilter !== 'Todos',
+    playedFilter !== 'Todos',
+    sealedFilter !== 'Todos',
+    rankFilter !== 'Todos',
+    sortBy !== 'name' || sortOrder !== 'asc',
+  ].filter(Boolean).length;
 
   const handleLogout = async () => {
     try {
@@ -319,13 +330,13 @@ function App() {
   return (
     <>
     {isBatchUpdating && batchProgress && (
-      <div className="glass-panel animate-fade-in" style={{
+      <div className="glass-panel animate-fade-in batch-progress-toast" style={{
         position: 'fixed', 
         bottom: '2rem', 
         right: '2rem', 
         zIndex: 9999, 
         padding: '1.25rem 1.5rem', 
-        width: 'min(450px, calc(100vw - 4rem))',
+        width: 'min(450px, calc(100vw - 2rem))',
         boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
         border: '1px solid rgba(99, 102, 241, 0.4)',
         background: 'rgba(15, 23, 42, 0.94)',
@@ -365,75 +376,85 @@ function App() {
       </div>
     )}
     <div className="app-container animate-fade-in">
-      <header className="header glass-panel" style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'center', padding: '0.5rem 1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', width: '100%', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <img src="/logo.png" alt="Boardgame Manager Logo" className="app-logo" style={{ width: '350px', maxWidth: '100%', height: 'auto', objectFit: 'contain', marginTop: '-22px', marginBottom: '-22px' }} />
+      <header className="header glass-panel header-panel">
+        <div className="header-top-row">
+          <div className="header-logo-wrap">
+            <img src="/logo.png" alt="Boardgame Manager Logo" className="app-logo" />
           </div>
           
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+          <div className="header-user-controls">
             <span 
+              className="cloud-badge"
               title="Coleção e estoque sincronizados na nuvem Supabase (ControleBG)" 
-              style={{ 
-                display: 'inline-flex', 
-                alignItems: 'center', 
-                gap: '0.4rem', 
-                color: '#34d399', 
-                fontSize: '0.78rem', 
-                background: 'rgba(16, 185, 129, 0.15)', 
-                border: '1px solid rgba(16, 185, 129, 0.3)', 
-                padding: '0.3rem 0.65rem', 
-                borderRadius: '20px',
-                fontWeight: 500
-              }}
             >
-              <Cloud size={14} /> Nuvem Conectada
+              <Cloud size={14} /> <span className="cloud-badge-text">Nuvem Conectada</span>
             </span>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+            <span className="header-username" style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
               Olá, <strong>{username}</strong>
             </span>
             <ThemeToggle />
-            <button className="btn" onClick={handleLogout} style={{ padding: '0.4rem 0.75rem', fontSize: '0.8rem', borderColor: 'rgba(239, 68, 68, 0.3)', color: '#ef4444' }}>
+            <button className="btn" onClick={handleLogout} style={{ padding: '0.4rem 0.7rem', fontSize: '0.8rem', borderColor: 'rgba(239, 68, 68, 0.3)', color: '#ef4444' }}>
               Sair
             </button>
           </div>
         </div>
+
+        {/* Barra rápida exclusiva para mobile (< 768px) */}
+        <div className="header-mobile-bar">
+          <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)} title="Adicionar um novo jogo manualmente à coleção">
+            <Plus size={15} /> Novo Jogo
+          </button>
+          <button className="btn" onClick={() => setIsWhoGoesOpen(true)} title="Sortear quem começa a partida (Quem vai ?)">
+            <Dices size={15} /> Quem vai ?
+          </button>
+          <button
+            type="button"
+            className="btn header-mobile-menu-btn"
+            onClick={() => setIsMobileHeaderMenuOpen(prev => !prev)}
+            aria-expanded={isMobileHeaderMenuOpen}
+            aria-label="Abrir menu de ações"
+            style={isMobileHeaderMenuOpen ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
+          >
+            {isMobileHeaderMenuOpen ? <X size={16} /> : <Menu size={16} />}
+            <span>{isMobileHeaderMenuOpen ? 'Fechar' : 'Menu'}</span>
+          </button>
+        </div>
         
-        <div className="header-actions" style={{display: 'flex', gap: '1rem', width: '100%', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', padding: '1rem', background: 'rgba(0,0,0,0.1)', borderRadius: '12px'}}>
+        <div className={`header-actions ${isMobileHeaderMenuOpen ? 'mobile-open' : ''}`}>
           {/* Ações Básicas */}
-          <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center'}}>
-            <button className="btn btn-primary" onClick={() => setIsAddModalOpen(true)} title="Adicionar um novo jogo manualmente à coleção" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+          <div className="header-actions-group">
+            <button className="btn btn-primary header-desktop-only" onClick={() => setIsAddModalOpen(true)} title="Adicionar um novo jogo manualmente à coleção" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <Plus size={16} /> Novo Jogo
             </button>
-            <button className="btn" onClick={() => setIsWhoGoesOpen(true)} title="Sortear quem começa a partida (Quem vai ?)" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+            <button className="btn header-desktop-only" onClick={() => setIsWhoGoesOpen(true)} title="Sortear quem começa a partida (Quem vai ?)" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <Dices size={16} /> Quem vai ?
             </button>
-            <button className="btn" onClick={() => setIsReportsModalOpen(true)} title="Visualizar gráficos e estatísticas da sua coleção" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
+            <button className="btn" onClick={() => { setIsReportsModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Visualizar gráficos e estatísticas da sua coleção" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
               <PieChart size={16} /> Estatísticas
             </button>
-            <button className="btn" onClick={() => setIsPlaysReportOpen(true)} title="Histórico e relatório completo de partidas da Ludopedia" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
+            <button className="btn" onClick={() => { setIsPlaysReportOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Histórico e relatório completo de partidas da Ludopedia" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
               <Dices size={16} color="#10b981" /> Partidas
             </button>
-            <button className="btn" onClick={() => setIsSettingsModalOpen(true)} title="Ajustar configurações e mapeamento de colunas" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+            <button className="btn" onClick={() => { setIsSettingsModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Ajustar configurações e mapeamento de colunas" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <Settings size={16} /> Configurações
             </button>
           </div>
 
-          <div style={{width: '1px', height: '24px', background: 'rgba(255,255,255,0.1)', margin: '0 0.5rem'}} className="divider" />
+          <div style={{width: '1px', height: '24px', background: 'rgba(255,255,255,0.1)', margin: '0 0.35rem'}} className="divider" />
 
           {/* Importações */}
-          <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center'}}>
-            <button className="btn" onClick={() => setIsBGGModalOpen(true)} title="Importar do BGG" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+          <div className="header-actions-group">
+            <button className="btn" onClick={() => { setIsBGGModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Importar do BGG" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <DownloadCloud size={16} /> BGG
             </button>
-            <button className="btn" onClick={() => setIsLudoModalOpen(true)} title="Importar da Ludopedia" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+            <button className="btn" onClick={() => { setIsLudoModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Importar da Ludopedia" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <DownloadCloud size={16} /> Ludopedia
             </button>
-            <button className="btn" onClick={() => document.getElementById('excel-upload')?.click()} title="Importar do Excel" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+            <button className="btn" onClick={() => { document.getElementById('excel-upload')?.click(); setIsMobileHeaderMenuOpen(false); }} title="Importar do Excel" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <Upload size={16} /> Excel
             </button>
             <input id="excel-upload" type="file" accept=".xlsx, .xls, .csv" onChange={handleFileUpload} style={{display: 'none'}} />
-            <button className="btn" onClick={() => document.getElementById('json-upload')?.click()} title="Importar JSON" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
+            <button className="btn" onClick={() => { document.getElementById('json-upload')?.click(); setIsMobileHeaderMenuOpen(false); }} title="Importar JSON" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <FileJson size={16} /> JSON
             </button>
             <input id="json-upload" type="file" accept=".json" onChange={handleJsonUpload} style={{display: 'none'}} />
@@ -441,18 +462,18 @@ function App() {
 
           {games.length > 0 && (
             <>
-              <div style={{width: '1px', height: '24px', background: 'rgba(255,255,255,0.1)', margin: '0 0.5rem'}} className="divider" />
+              <div style={{width: '1px', height: '24px', background: 'rgba(255,255,255,0.1)', margin: '0 0.35rem'}} className="divider" />
               
               {/* Exportações & Danger */}
-              <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'center'}}>
-                <button className="btn" onClick={() => exportToExcel(sleeveStock)} title="Exportar para Excel" style={{padding: '0.5rem 0.75rem', fontSize: '0.85rem'}}>
-                  <FileSpreadsheet size={16} />
+              <div className="header-actions-group">
+                <button className="btn" onClick={() => { exportToExcel(sleeveStock); setIsMobileHeaderMenuOpen(false); }} title="Exportar para Excel" style={{padding: '0.5rem 0.75rem', fontSize: '0.85rem'}}>
+                  <FileSpreadsheet size={16} /> <span className="header-mobile-only-label">Exp. Excel</span>
                 </button>
-                <button className="btn" onClick={() => exportToJson(sleeveStock)} title="Exportar Backup JSON" style={{padding: '0.5rem 0.75rem', fontSize: '0.85rem'}}>
-                  <FileJson size={16} />
+                <button className="btn" onClick={() => { exportToJson(sleeveStock); setIsMobileHeaderMenuOpen(false); }} title="Exportar Backup JSON" style={{padding: '0.5rem 0.75rem', fontSize: '0.85rem'}}>
+                  <FileJson size={16} /> <span className="header-mobile-only-label">Backup JSON</span>
                 </button>
-                <button className="btn" onClick={clearCollection} title="Limpar Coleção Local" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)', marginLeft: '0.5rem' }}>
-                  <Trash2 size={16} />
+                <button className="btn" onClick={() => { clearCollection(); setIsMobileHeaderMenuOpen(false); }} title="Limpar Coleção Local" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)', marginLeft: '0.25rem' }}>
+                  <Trash2 size={16} /> <span className="header-mobile-only-label">Limpar Tudo</span>
                 </button>
               </div>
             </>
@@ -621,97 +642,111 @@ function App() {
               </div>
             )}
 
-            <div className="filters-bar glass-panel" style={{padding: '1rem', display: 'flex', flexWrap: 'wrap', gap: '1rem'}}>
-              <div style={{display: 'flex', gap: '0.5rem'}}>
-                <button className="btn" onClick={selectAll} style={{fontSize: '0.9rem'}}>Selecionar Todos</button>
-                <button className="btn" onClick={deselectAll} style={{fontSize: '0.9rem'}}>Limpar Seleção</button>
+            <div className="filters-bar glass-panel">
+              <div className="filters-mobile-top">
+                <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flexGrow: 1, position: 'relative', minWidth: 0}}>
+                  <Search size={18} color="var(--text-muted)" style={{position: 'absolute', left: '0.85rem', pointerEvents: 'none'}} />
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Buscar jogo pelo nome..."
+                    value={searchTerm}
+                    onChange={e => setSearchTerm(e.target.value)}
+                    style={{paddingLeft: '2.4rem', width: '100%'}}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="btn filters-mobile-toggle"
+                  onClick={() => setIsMobileFiltersOpen(v => !v)}
+                  style={isMobileFiltersOpen || activeFiltersCount > 0 ? { borderColor: 'var(--accent)', color: '#a5b4fc' } : undefined}
+                >
+                  <SlidersHorizontal size={15} />
+                  <span>Filtros{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}</span>
+                </button>
               </div>
-              <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', flexGrow: 1, position: 'relative', minWidth: '200px'}}>
-                <Search size={18} color="var(--text-muted)" style={{position: 'absolute', left: '1rem'}} />
-                <input
-                  type="text"
-                  className="search-input"
-                  placeholder="Buscar jogo pelo nome..."
-                  value={searchTerm}
-                  onChange={e => setSearchTerm(e.target.value)}
-                  style={{paddingLeft: '2.5rem', width: '100%'}}
-                />
-              </div>
-              <div style={{display: 'flex', gap: '0.5rem', flexWrap: 'wrap'}}>
-                <select
-                  className="search-input"
-                  style={{minWidth: '130px'}}
-                  value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value)}
-                >
-                  {availableStatuses.map(status => (
-                    <option key={status} value={status}>{status}</option>
-                  ))}
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '130px'}}
-                  value={typeFilter}
-                  onChange={e => setTypeFilter(e.target.value)}
-                >
-                  {availableTypes.map(t => (
-                    <option key={t} value={t}>{t === 'Todos' ? 'Tipo: Todos' : t}</option>
-                  ))}
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '140px'}}
-                  value={playedFilter}
-                  onChange={e => setPlayedFilter(e.target.value as 'Todos' | 'Jogados' | 'Não Jogados')}
-                >
-                  <option value="Todos">Partidas: Todos</option>
-                  <option value="Jogados">Jogados</option>
-                  <option value="Não Jogados">Não Jogados</option>
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '140px'}}
-                  value={sealedFilter}
-                  onChange={e => setSealedFilter(e.target.value as 'Todos' | 'Lacrados' | 'Abertos')}
-                >
-                  <option value="Todos">Lacre: Todos</option>
-                  <option value="Lacrados">📦 Lacrados</option>
-                  <option value="Abertos">Abertos</option>
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '130px'}}
-                  value={rankFilter}
-                  onChange={e => setRankFilter(e.target.value)}
-                >
-                  <option value="Todos">Rank: Todos</option>
-                  <option value="Top 100">Top 100</option>
-                  <option value="Top 500">Top 500</option>
-                  <option value="Top 1000">Top 1000</option>
-                  <option value="Com Ranking">Com Ranking</option>
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '150px'}}
-                  value={sortBy}
-                  onChange={e => setSortBy(e.target.value)}
-                >
-                  <option value="name">Nome</option>
-                  <option value="rank">Ranking</option>
-                  <option value="added_date">Data de Adição</option>
-                  <option value="weight">Peso (Complexidade)</option>
-                  <option value="spend">Preço Pago</option>
-                  <option value="value">Valor Mercado</option>
-                </select>
-                <select
-                  className="search-input"
-                  style={{minWidth: '100px'}}
-                  value={sortOrder}
-                  onChange={e => setSortOrder(e.target.value as 'asc' | 'desc')}
-                >
-                  <option value="asc">Crescente</option>
-                  <option value="desc">Decrescente</option>
-                </select>
+
+              <div className={`filters-collapsible ${isMobileFiltersOpen ? 'mobile-open' : ''}`}>
+                <div className="filters-selection-btns">
+                  <button className="btn" onClick={selectAll} style={{fontSize: '0.9rem'}}>Selecionar Todos</button>
+                  <button className="btn" onClick={deselectAll} style={{fontSize: '0.9rem'}}>Limpar Seleção</button>
+                </div>
+                <div className="filters-dropdowns-grid">
+                  <select
+                    className="search-input"
+                    style={{minWidth: '130px'}}
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                  >
+                    {availableStatuses.map(status => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '130px'}}
+                    value={typeFilter}
+                    onChange={e => setTypeFilter(e.target.value)}
+                  >
+                    {availableTypes.map(t => (
+                      <option key={t} value={t}>{t === 'Todos' ? 'Tipo: Todos' : t}</option>
+                    ))}
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '140px'}}
+                    value={playedFilter}
+                    onChange={e => setPlayedFilter(e.target.value as 'Todos' | 'Jogados' | 'Não Jogados')}
+                  >
+                    <option value="Todos">Partidas: Todos</option>
+                    <option value="Jogados">Jogados</option>
+                    <option value="Não Jogados">Não Jogados</option>
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '140px'}}
+                    value={sealedFilter}
+                    onChange={e => setSealedFilter(e.target.value as 'Todos' | 'Lacrados' | 'Abertos')}
+                  >
+                    <option value="Todos">Lacre: Todos</option>
+                    <option value="Lacrados">📦 Lacrados</option>
+                    <option value="Abertos">Abertos</option>
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '130px'}}
+                    value={rankFilter}
+                    onChange={e => setRankFilter(e.target.value)}
+                  >
+                    <option value="Todos">Rank: Todos</option>
+                    <option value="Top 100">Top 100</option>
+                    <option value="Top 500">Top 500</option>
+                    <option value="Top 1000">Top 1000</option>
+                    <option value="Com Ranking">Com Ranking</option>
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '150px'}}
+                    value={sortBy}
+                    onChange={e => setSortBy(e.target.value)}
+                  >
+                    <option value="name">Nome</option>
+                    <option value="rank">Ranking</option>
+                    <option value="added_date">Data de Adição</option>
+                    <option value="weight">Peso (Complexidade)</option>
+                    <option value="spend">Preço Pago</option>
+                    <option value="value">Valor Mercado</option>
+                  </select>
+                  <select
+                    className="search-input"
+                    style={{minWidth: '100px'}}
+                    value={sortOrder}
+                    onChange={e => setSortOrder(e.target.value as 'asc' | 'desc')}
+                  >
+                    <option value="asc">Crescente</option>
+                    <option value="desc">Decrescente</option>
+                  </select>
+                </div>
               </div>
             </div>
 

@@ -719,8 +719,8 @@ export function SleevesStockTab({
       </div>
 
       {/* Seletor de Sub-Visão: Meu Estoque vs Cruzamento */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', gap: '0.5rem', background: 'rgba(0,0,0,0.25)', padding: '4px', borderRadius: '10px' }}>
+      <div className="sleeves-subtabs-bar">
+        <div className="sleeves-subtab-group">
           <button
             onClick={() => setActiveSubTab('stock')}
             className="btn"
@@ -842,7 +842,7 @@ export function SleevesStockTab({
               )}
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '1rem' }}>
               {filteredStock.map(item => {
                 const matchedDemand = matchStockToDemand(item, collectionDemands);
                 return (
@@ -1129,8 +1129,8 @@ export function SleevesStockTab({
           )}
 
           {/* Barra de Seleção de Visão (Por Modelo vs Por Jogo) e Filtros */}
-          <div className="glass-panel" style={{ padding: '0.75rem 1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ display: 'flex', gap: '0.35rem', background: 'rgba(0,0,0,0.25)', padding: '3px', borderRadius: '8px' }}>
+          <div className="glass-panel sleeves-subtabs-bar" style={{ padding: '0.75rem 1rem' }}>
+            <div className="sleeves-subtab-group">
               <button
                 onClick={() => setDemandsViewMode('byModel')}
                 className="btn"
@@ -1168,7 +1168,7 @@ export function SleevesStockTab({
             </div>
 
             {/* Barra de Busca e Filtro de Status */}
-            <div style={{ display: 'flex', gap: '0.5rem', flexGrow: 1, maxWidth: '460px', alignItems: 'center' }}>
+            <div className="sleeves-demands-search-row">
               <div style={{ position: 'relative', width: '100%' }}>
                 <Search size={15} color="var(--text-muted)" style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)' }} />
                 <input
@@ -1376,7 +1376,7 @@ export function SleevesStockTab({
                           <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             Jogos da Coleção que utilizam este modelo:
                           </span>
-                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '0.5rem' }}>
+                          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 240px), 1fr))', gap: '0.5rem' }}>
                             {demand.games.map((g, idx) => (
                               <div
                                 key={`${g.id}-${idx}`}
@@ -1436,7 +1436,7 @@ export function SleevesStockTab({
                 <p style={{ fontSize: '0.85rem' }}>Tente alterar a busca ou filtro de status.</p>
               </div>
             ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '1rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))', gap: '1rem' }}>
                 {filteredGamesForDemands.map(game => {
                   const sets = (game.cardSleeves?.sets && game.cardSleeves.sets.length > 0)
                     ? game.cardSleeves.sets
@@ -2197,7 +2197,7 @@ export function SleevesStockTab({
                         </button>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.65rem' }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 180px), 1fr))', gap: '0.65rem' }}>
                         {/* Descrição / Nome do set */}
                         <div>
                           <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>

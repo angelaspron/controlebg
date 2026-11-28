@@ -181,16 +181,18 @@ export const GameCard = memo(function GameCard({
           onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.55)')}
         >
           <Pencil size={13} />
-          Editar
+          <span className="card-btn-label">Editar</span>
         </button>
         {onRefresh && (
           <button
+            className="card-action-refresh"
             onClick={(e) => {
               e.stopPropagation();
               onRefresh(game);
             }}
             disabled={isUpdating}
             title="Atualizar dados e preço deste jogo via APIs"
+            aria-label="Atualizar dados e preço deste jogo via APIs"
             style={{
               position: 'absolute', top: '10px', left: '76px',
               background: 'rgba(0,0,0,0.55)', backdropFilter: 'blur(4px)',
@@ -203,7 +205,7 @@ export const GameCard = memo(function GameCard({
             onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,0,0,0.55)')}
           >
             <RefreshCw size={12} style={{ animation: isUpdating ? 'spin 1s linear infinite' : 'none' }} />
-            Atualizar
+            <span className="card-btn-label">Atualizar</span>
           </button>
         )}
       </div>
