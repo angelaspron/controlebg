@@ -5,7 +5,12 @@ import {
   formatPlayDuration,
   formatMatchDate
 } from '../src/services/ludopediaService.ts';
-import type { GameData, LudopediaMatch } from '../src/types/index.ts';
+import {
+  computePlayerInteractions,
+  extractAvailableMatchYears,
+  matchesYearAndMonth,
+} from '../src/utils/playerInteractionsUtils.ts';
+import type { GameData, LudopediaMatch, LudopediaMeProfile } from '../src/types/index.ts';
 
 export async function runPlaysTests(logger: (msg: string) => void): Promise<{ passed: number; failed: number }> {
   let passed = 0;
@@ -241,6 +246,107 @@ export async function runPlaysTests(logger: (msg: string) => void): Promise<{ pa
     assert.equal(updated[1].isPlayed, true);
     assert.equal(updated[2].playCount, 8);
     assert.equal(updated[2].isPlayed, true);
+  });
+
+  // 7. Interações Detalhadas com Jogador (computePlayerInteractions)
+  test('Interações com Jogador: Agrega partidas, confronto direto, jogos, pontos, grupos e observações', () => {
+    const me: LudopediaMeProfile = { id_usuario: 1, usuario: 'Sultan' };
+    const sampleMatches: LudopediaMatch[] = [
+      {
+        id_partida: 101,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 90,
+        dt_partida: '2026-03-10',
+        descricao: 'Mesa bem disputada!',
+        grupo: { id_grupo_jogo: 10, nm_grupo: 'Liga Sexta' },
+        jogo: { id_jogo: 50, nm_jogo: 'Dune: Imperium' },
+        expansoes: [{ id_jogo: 51, nm_jogo: 'Rise of Ix' }],
+        jogadores: [
+          { id_partida_jogador: 1, nome: 'Sultan', id_usuario: 1, fl_vencedor: 0, vl_pontos: 10 },
+          { id_partida_jogador: 2, nome: 'williamfa', id_usuario: 2, fl_vencedor: 1, vl_pontos: 12, observacao: 'Paul Atreides' },
+          { id_partida_jogador: 3, nome: 'Youkai Sanseru', id_usuario: 3, fl_vencedor: 0, vl_pontos: 8 },
+        ],
+      },
+      {
+        id_partida: 102,
+        qt_partidas: 2,
+        fl_digital: 1,
+        duracao: 60,
+        dt_partida: '2026-04-02',
+        descricao: null,
+        grupo: { id_grupo_jogo: 11, nm_grupo: 'BGA' },
+        jogo: { id_jogo: 60, nm_jogo: 'Azul' },
+        jogadores: [
+          { id_partida_jogador: 4, nome: 'Sultan', id_usuario: 1, fl_vencedor: 1, vl_pontos: 74 },
+          { id_partida_jogador: 5, nome: 'williamfa', id_usuario: 2, fl_vencedor: 0, vl_pontos: 65 },
+        ],
+      },
+      {
+        id_partida: 103,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 45,
+        dt_partida: '2026-04-15',
+        descricao: 'Sem o williamfa',
+        jogo: { id_jogo: 60, nm_jogo: 'Azul' },
+        jogadores: [
+          { id_partida_jogador: 6, nome: 'Sultan', id_usuario: 1, fl_vencedor: 1, vl_pontos: 80 },
+          { id_partida_jogador: 7, nome: 'Ana Salviano', id_usuario: 4, fl_vencedor: 0, vl_pontos: 60 },
+        ],
+      },
+    ];
+
+    const report = computePlayerInteractions({
+      playerName: 'williamfa',
+      allMatches: sampleMatches,
+      me,
+    });
+
+    assert.equal(report.isSelf, false);
+    assert.equal(report.ludoUserId, 2);
+    assert.equal(report.totalPlays, 3); // 1 + 2
+    assert.equal(report.matchRecordsCount, 2);
+    assert.equal(report.presencialCount, 1);
+    assert.equal(report.digitalCount, 2);
+    assert.equal(report.totalMinutes, 150);
+    assert.equal(report.playerWins, 1);
+    assert.equal(report.userWinsTogether, 2);
+    assert.equal(report.uniqueGamesCount, 2);
+    assert.equal(report.firstMatchDate, '2026-03-10');
+    assert.equal(report.lastMatchDate, '2026-04-02');
+    assert.equal(report.bestPlayerScore, 65);
+    assert.equal(report.avgPlayerScore, 38.5);
+    assert.equal(report.observationsCount, 1);
+    assert.equal(report.groupsBreakdown[0].name, 'BGA');
+    assert.equal(report.expansionsPlayed[0].name, 'Rise of Ix');
+    assert.equal(report.coPlayersTogether.some(c => c.name === 'Youkai Sanseru'), true);
+    assert.equal(report.rows[0].match.id_partida, 102); // Ordenado mais recente primeiro
+
+    // Quando o usuário clica no próprio nome
+    const selfReport = computePlayerInteractions({
+      playerName: 'Sultan',
+      allMatches: sampleMatches,
+      me,
+    });
+    assert.equal(selfReport.isSelf, true);
+    assert.equal(selfReport.totalPlays, 4);
+    assert.equal(selfReport.playerWins, 3);
+  });
+
+  test('Filtros de Ano e Mês: Extrai anos ordenados e filtra partidas por ano e mês', () => {
+    const matchesForDates: LudopediaMatch[] = [
+      { id_partida: 1, qt_partidas: 1, fl_digital: 0, duracao: 60, dt_partida: '2024-11-12', descricao: null, jogo: { id_jogo: 1, nm_jogo: 'A' }, jogadores: [] },
+      { id_partida: 2, qt_partidas: 1, fl_digital: 0, duracao: 60, dt_partida: '2026-03-05', descricao: null, jogo: { id_jogo: 2, nm_jogo: 'B' }, jogadores: [] },
+      { id_partida: 3, qt_partidas: 1, fl_digital: 0, duracao: 60, dt_partida: '2025-11-20', descricao: null, jogo: { id_jogo: 3, nm_jogo: 'C' }, jogadores: [] },
+    ];
+
+    assert.deepEqual(extractAvailableMatchYears(matchesForDates), ['2026', '2025', '2024']);
+    assert.equal(matchesYearAndMonth('2025-11-20', '2025', '11'), true);
+    assert.equal(matchesYearAndMonth('2025-11-20', '2025', '10'), false);
+    assert.equal(matchesYearAndMonth('2024-11-12', 'todos', '11'), true);
+    assert.equal(matchesYearAndMonth('2026-03-05', '2026', 'todos'), true);
+    assert.equal(matchesYearAndMonth(null, '2026', 'todos'), false);
   });
 
   return { passed, failed };

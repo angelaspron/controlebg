@@ -848,6 +848,7 @@ function App() {
       isOpen={isPlaysReportOpen}
       onClose={() => setIsPlaysReportOpen(false)}
       ludoToken={ludoToken}
+      username={username}
       onOpenSettings={() => {
         setIsPlaysReportOpen(false);
         setIsSettingsModalOpen(true);

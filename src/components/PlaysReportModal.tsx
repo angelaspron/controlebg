@@ -2,15 +2,22 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import { 
   X, Dices, Clock, Trophy, Calendar, Users, Search, 
   RefreshCw, Sparkles, Monitor, Home, ExternalLink,
-  ChevronDown, ChevronUp, AlertCircle, BarChart3, ListFilter,
+  ChevronDown, ChevronUp, ChevronRight, AlertCircle, BarChart3, ListFilter,
   FileSpreadsheet, Filter
 } from 'lucide-react';
-import type { GameData, LudopediaMatch, LudopediaPlaysSummary } from '../types';
+import type { GameData, LudopediaMatch, LudopediaMeProfile, LudopediaPlaysSummary } from '../types';
 import { 
   fetchAllLudopediaPlays, 
+  fetchLudopediaMe,
   formatPlayDuration,
   formatMatchDate 
 } from '../services/ludopediaService';
+import { PlayerInteractionsModal } from './PlayerInteractionsModal';
+import {
+  PLAY_MONTH_OPTIONS,
+  extractAvailableMatchYears,
+  matchesYearAndMonth,
+} from '../utils/playerInteractionsUtils';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts';
@@ -21,6 +28,7 @@ interface PlaysReportModalProps {
   isOpen: boolean;
   onClose: () => void;
   ludoToken: string;
+  username?: string;
   onOpenSettings?: () => void;
   games?: GameData[];
   onSyncPlayCounts?: (countsByLudoId: Record<string, number>, countsByName: Record<string, number>) => void;
@@ -30,19 +38,25 @@ export function PlaysReportModal({
   isOpen,
   onClose,
   ludoToken,
+  username,
   onOpenSettings,
   games: _games = [],
   onSyncPlayCounts
 }: PlaysReportModalProps) {
   const [matches, setMatches] = useState<LudopediaMatch[]>([]);
   const [summary, setSummary] = useState<LudopediaPlaysSummary | null>(null);
+  const [meProfile, setMeProfile] = useState<LudopediaMeProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState<{ loaded: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'matches' | 'stats'>('matches');
+  const [focusedPlayerName, setFocusedPlayerName] = useState<string | null>(null);
+  const [showAllTopPlayers, setShowAllTopPlayers] = useState(false);
 
   // Filtros
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedYear, setSelectedYear] = useState<string>('todos');
+  const [selectedMonth, setSelectedMonth] = useState<string>('todos');
   const [selectedGameId, setSelectedGameId] = useState<string>('todos');
   const [selectedPlayer, setSelectedPlayer] = useState<string>('todos');
   const [typeFilter, setTypeFilter] = useState<'todos' | 'presencial' | 'digital'>('todos');
@@ -56,6 +70,8 @@ export function PlaysReportModal({
   // Contagem de filtros ativos para badge no mobile
   const activeFiltersCount = useMemo(() => {
     let count = 0;
+    if (selectedYear !== 'todos') count++;
+    if (selectedMonth !== 'todos') count++;
     if (selectedGameId !== 'todos') count++;
     if (selectedPlayer !== 'todos') count++;
     if (typeFilter !== 'todos') count++;
@@ -64,7 +80,7 @@ export function PlaysReportModal({
     if (dateEnd) count++;
     if (sortBy !== 'date_desc') count++;
     return count;
-  }, [selectedGameId, selectedPlayer, typeFilter, victoryFilter, dateStart, dateEnd, sortBy]);
+  }, [selectedYear, selectedMonth, selectedGameId, selectedPlayer, typeFilter, victoryFilter, dateStart, dateEnd, sortBy]);
 
   // Carregar dados da Ludopedia ao abrir o modal
   const loadPlaysData = useCallback(async (force = false) => {
@@ -78,12 +94,16 @@ export function PlaysReportModal({
     setLoadingProgress(null);
 
     try {
-      const result = await fetchAllLudopediaPlays(ludoToken, (loaded, total) => {
-        setLoadingProgress({ loaded, total });
-      });
+      const [result, meRes] = await Promise.all([
+        fetchAllLudopediaPlays(ludoToken, (loaded, total) => {
+          setLoadingProgress({ loaded, total });
+        }),
+        fetchLudopediaMe(ludoToken).catch(() => null),
+      ]);
 
       setMatches(result.partidas);
       setSummary(result.summary);
+      if (meRes) setMeProfile(meRes);
 
       // Sincronizar playCounts com a coleção de jogos se callback fornecido
       if (onSyncPlayCounts && result.partidas.length > 0) {
@@ -150,6 +170,9 @@ export function PlaysReportModal({
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [matches]);
 
+  // Lista de anos disponíveis nas partidas
+  const availableYears = useMemo(() => extractAvailableMatchYears(matches), [matches]);
+
   // Lista de jogadores únicos presentes nas partidas
   const availablePlayers = useMemo(() => {
     const playerNames = new Set<string>();
@@ -213,7 +236,10 @@ export function PlaysReportModal({
         if (!userWon) return false;
       }
 
-      // 6. Filtro por intervalo de datas
+      // 6. Filtro por ano e mês
+      if (!matchesYearAndMonth(m.dt_partida, selectedYear, selectedMonth)) return false;
+
+      // 7. Filtro por intervalo de datas
       if (dateStart && m.dt_partida && m.dt_partida < dateStart) return false;
       if (dateEnd && m.dt_partida && m.dt_partida > dateEnd) return false;
 
@@ -234,7 +260,7 @@ export function PlaysReportModal({
           return 0;
       }
     });
-  }, [matches, searchTerm, selectedGameId, selectedPlayer, typeFilter, victoryFilter, dateStart, dateEnd, sortBy]);
+  }, [matches, searchTerm, selectedYear, selectedMonth, selectedGameId, selectedPlayer, typeFilter, victoryFilter, dateStart, dateEnd, sortBy]);
 
   // Estatísticas agregadas calculadas dinamicamente
   const calculatedStats = useMemo(() => {
@@ -313,10 +339,11 @@ export function PlaysReportModal({
       .sort((a, b) => b.count - a.count)
       .slice(0, 10);
 
-    const topPlayers = Object.entries(playerWinCounts)
+    const allPlayers = Object.entries(playerWinCounts)
       .map(([name, data]) => ({ name, ...data }))
-      .sort((a, b) => b.plays - a.plays)
-      .slice(0, 10);
+      .sort((a, b) => b.plays - a.plays || b.wins - a.wins || a.name.localeCompare(b.name));
+
+    const topPlayers = allPlayers.slice(0, 10);
 
     const dayData = Object.entries(dayOfWeekCounts).map(([day, count]) => ({ day, count }));
 
@@ -334,6 +361,7 @@ export function PlaysReportModal({
       digitalCount,
       topGames,
       topPlayers,
+      allPlayers,
       dayData
     };
   }, [filteredMatches]);
@@ -752,6 +780,34 @@ export function PlaysReportModal({
                 className="plays-filters-dropdowns"
                 style={{ display: isMobileFiltersOpen ? 'flex' : undefined }}
               >
+                {/* Filtro por Ano */}
+                <select
+                  className="search-input"
+                  style={{ minWidth: '105px', height: '34px', fontSize: '0.82rem' }}
+                  value={selectedYear}
+                  onChange={e => setSelectedYear(e.target.value)}
+                  aria-label="Filtrar por ano"
+                >
+                  <option value="todos">Todos os Anos</option>
+                  {availableYears.map(yr => (
+                    <option key={yr} value={yr}>{yr}</option>
+                  ))}
+                </select>
+
+                {/* Filtro por Mês */}
+                <select
+                  className="search-input"
+                  style={{ minWidth: '120px', height: '34px', fontSize: '0.82rem' }}
+                  value={selectedMonth}
+                  onChange={e => setSelectedMonth(e.target.value)}
+                  aria-label="Filtrar por mês"
+                >
+                  <option value="todos">Todos os Meses</option>
+                  {PLAY_MONTH_OPTIONS.map(mo => (
+                    <option key={mo.value} value={mo.value}>{mo.label}</option>
+                  ))}
+                </select>
+
                 {/* Filtro por Jogo */}
                 <select
                   className="search-input"
@@ -814,12 +870,14 @@ export function PlaysReportModal({
                   <option value="game_name">Nome do Jogo (A-Z)</option>
                 </select>
 
-                {(searchTerm || selectedGameId !== 'todos' || selectedPlayer !== 'todos' || typeFilter !== 'todos' || victoryFilter !== 'todos' || dateStart || dateEnd) && (
+                {(searchTerm || selectedYear !== 'todos' || selectedMonth !== 'todos' || selectedGameId !== 'todos' || selectedPlayer !== 'todos' || typeFilter !== 'todos' || victoryFilter !== 'todos' || dateStart || dateEnd) && (
                   <button
                     type="button"
                     className="btn"
                     onClick={() => {
                       setSearchTerm('');
+                      setSelectedYear('todos');
+                      setSelectedMonth('todos');
                       setSelectedGameId('todos');
                       setSelectedPlayer('todos');
                       setTypeFilter('todos');
@@ -1083,9 +1141,12 @@ export function PlaysReportModal({
                                   {match.jogadores?.map(jogador => {
                                     const isWinner = jogador.fl_vencedor === 1 || jogador.fl_vencedor === ('1' as any);
                                     return (
-                                      <div
+                                      <button
                                         key={`jog-${match.id_partida}-${jogador.id_partida_jogador}-${jogador.nome}`}
-                                        className="plays-player-row"
+                                        type="button"
+                                        onClick={() => jogador.nome && setFocusedPlayerName(jogador.nome.trim())}
+                                        title={`Ver todas as interações e partidas com ${jogador.nome}`}
+                                        className="plays-player-row player-chip-clickable"
                                         style={{
                                           display: 'flex',
                                           alignItems: 'center',
@@ -1093,7 +1154,11 @@ export function PlaysReportModal({
                                           padding: '0.5rem 0.75rem',
                                           borderRadius: '8px',
                                           background: isWinner ? 'rgba(245, 158, 11, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                                          border: `1px solid ${isWinner ? 'rgba(245, 158, 11, 0.35)' : 'rgba(255, 255, 255, 0.06)'}`
+                                          border: `1px solid ${isWinner ? 'rgba(245, 158, 11, 0.35)' : 'rgba(255, 255, 255, 0.06)'}`,
+                                          cursor: 'pointer',
+                                          textAlign: 'left',
+                                          fontFamily: 'inherit',
+                                          width: '100%',
                                         }}
                                       >
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
@@ -1121,7 +1186,7 @@ export function PlaysReportModal({
                                           )}
 
                                           <div style={{ minWidth: 0 }}>
-                                            <div style={{
+                                            <div className="player-name" style={{
                                               fontSize: '0.85rem',
                                               fontWeight: isWinner ? 700 : 500,
                                               color: isWinner ? '#fcd34d' : '#fff',
@@ -1157,7 +1222,7 @@ export function PlaysReportModal({
                                             </span>
                                           )}
                                         </div>
-                                      </div>
+                                      </button>
                                     );
                                   })}
                                 </div>
@@ -1242,31 +1307,45 @@ export function PlaysReportModal({
 
                   {/* Top Jogadores Mais Frequentes */}
                   <div className="glass-panel" style={{ padding: '1.25rem', background: 'rgba(255, 255, 255, 0.02)', gridColumn: '1 / -1' }}>
-                    <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Users size={18} color="#8b5cf6" />
-                      Jogadores Mais Frequentes & Vitórias
-                    </h3>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+                      <div>
+                        <h3 style={{ fontSize: '1.1rem', margin: 0, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Users size={18} color="#8b5cf6" />
+                          Jogadores Mais Frequentes & Vitórias
+                        </h3>
+                        <p style={{ margin: '2px 0 0', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+                          Clique em qualquer jogador para ver todas as interações, placares e partidas juntos
+                        </p>
+                      </div>
+                      {calculatedStats.allPlayers.length > 10 && (
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setShowAllTopPlayers(prev => !prev)}
+                          style={{ padding: '0.35rem 0.75rem', fontSize: '0.78rem' }}
+                        >
+                          {showAllTopPlayers
+                            ? 'Mostrar Top 10'
+                            : `Ver todos (${calculatedStats.allPlayers.length})`}
+                        </button>
+                      )}
+                    </div>
                     <div style={{
                       display: 'grid',
                       gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))',
                       gap: '0.85rem'
                     }}>
-                      {calculatedStats.topPlayers.map((player, idx) => {
+                      {(showAllTopPlayers ? calculatedStats.allPlayers : calculatedStats.topPlayers).map((player, idx) => {
                         const winRate = player.plays > 0 ? Math.round((player.wins / player.plays) * 100) : 0;
                         return (
-                          <div
+                          <button
                             key={`top-player-${player.name}`}
-                            style={{
-                              background: 'rgba(255, 255, 255, 0.04)',
-                              border: '1px solid rgba(255, 255, 255, 0.08)',
-                              borderRadius: '10px',
-                              padding: '0.85rem 1rem',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between'
-                            }}
+                            type="button"
+                            className="plays-top-player-card"
+                            onClick={() => setFocusedPlayerName(player.name)}
+                            title={`Clique para ver interações, jogos e histórico completo com ${player.name}`}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
                               <span style={{
                                 width: '24px',
                                 height: '24px',
@@ -1277,28 +1356,34 @@ export function PlaysReportModal({
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontSize: '0.75rem',
-                                fontWeight: 800
+                                fontWeight: 800,
+                                flexShrink: 0,
                               }}>
                                 {idx + 1}
                               </span>
-                              <div>
-                                <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#fff' }}>{player.name}</div>
+                              <div style={{ minWidth: 0, textAlign: 'left' }}>
+                                <div className="top-player-name" style={{ fontSize: '0.88rem', fontWeight: 600, color: '#fff', wordBreak: 'break-word' }}>
+                                  {player.name}
+                                </div>
                                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
                                   {player.plays} {player.plays === 1 ? 'partida' : 'partidas'}
                                 </div>
                               </div>
                             </div>
 
-                            <div style={{ textAlign: 'right' }}>
-                              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fcd34d', display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                <Trophy size={13} color="#f59e0b" />
-                                {player.wins}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+                              <div style={{ textAlign: 'right' }}>
+                                <div style={{ fontSize: '0.85rem', fontWeight: 700, color: '#fcd34d', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px' }}>
+                                  <Trophy size={13} color="#f59e0b" />
+                                  {player.wins}
+                                </div>
+                                <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                                  {winRate}% vitórias
+                                </div>
                               </div>
-                              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
-                                {winRate}% vitórias
-                              </div>
+                              <ChevronRight size={15} className="top-player-chevron" />
                             </div>
-                          </div>
+                          </button>
                         );
                       })}
                     </div>
@@ -1329,6 +1414,22 @@ export function PlaysReportModal({
           </div>
         )}
       </div>
+
+      <PlayerInteractionsModal
+        playerName={focusedPlayerName}
+        allMatches={matches}
+        filteredMatches={filteredMatches}
+        hasActiveParentFilters={Boolean(searchTerm.trim() || activeFiltersCount > 0)}
+        meProfile={meProfile}
+        fallbackUsername={username}
+        onClose={() => setFocusedPlayerName(null)}
+        onSelectPlayer={(name) => setFocusedPlayerName(name)}
+        onFilterInPlaysList={(name) => {
+          setSelectedPlayer(name);
+          setActiveTab('matches');
+          setFocusedPlayerName(null);
+        }}
+      />
     </div>
   );
 }

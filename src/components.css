@@ -1673,6 +1673,91 @@ select option {
   color: #0f172a !important;
 }
 
+/* Cards clicáveis de Jogadores no Relatório de Partidas */
+.plays-top-player-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  width: 100%;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.plays-top-player-card:hover {
+  transform: translateY(-2px);
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(139, 92, 246, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.top-player-chevron {
+  color: var(--text-muted);
+  opacity: 0.55;
+  transition: transform 0.16s ease, opacity 0.16s ease, color 0.16s ease;
+}
+
+.plays-top-player-card:hover .top-player-chevron {
+  transform: translateX(2px);
+  opacity: 1;
+  color: #a5b4fc;
+}
+
+.player-chip-clickable:not(:disabled) {
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.player-chip-clickable:not(:disabled):hover {
+  transform: translateY(-1px);
+  border-color: rgba(139, 92, 246, 0.5) !important;
+  background: rgba(99, 102, 241, 0.14) !important;
+}
+
+[data-theme="light"] .plays-top-player-card {
+  background: #f8fafc;
+  border-color: rgba(203, 213, 225, 0.9);
+}
+
+[data-theme="light"] .plays-top-player-card:hover {
+  background: rgba(99, 102, 241, 0.08);
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.12);
+}
+
+[data-theme="light"] .plays-top-player-card .top-player-name {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .player-interactions-container h3,
+[data-theme="light"] .player-interactions-container h4 {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .player-game-card-btn {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+[data-theme="light"] .player-interactions-container .player-obs-box {
+  background: rgba(99, 102, 241, 0.08) !important;
+  color: #312e81 !important;
+}
+
+[data-theme="light"] .player-interactions-container .player-pts-text {
+  color: #1e293b !important;
+}
+
+[data-theme="light"] .player-interactions-container .plays-player-row {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
 
 
 
