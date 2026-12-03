@@ -383,8 +383,11 @@ export interface CoPlayerStat {
   thumb?: string;
   playCount: number;
   totalMinutes: number;
+  matchesWithWinner: number;
   userWinsTogether: number;
   playerWins: number;
+  userWinRatePct: number;
+  rivalWinRatePct: number;
   matches: LudopediaMatch[];
   topGames: { name: string; count: number; thumb?: string }[];
 }
@@ -534,6 +537,9 @@ export interface RetrospectiveSummary {
   topWeekday: WeekdayStat | null;
 
   coPlayers: CoPlayerStat[];
+  rivalryMatrix: CoPlayerStat[];
+  nemesis: CoPlayerStat | null;
+  goldenPartner: CoPlayerStat | null;
   topGroups: { name: string; count: number; matches: LudopediaMatch[] }[];
   topExpansionsPlayed: { name: string; count: number; thumb?: string; matches: LudopediaMatch[] }[];
 }
@@ -943,8 +949,11 @@ export function computeRetrospectiveData(params: {
         thumb: p.thumb,
         playCount: 0,
         totalMinutes: 0,
+        matchesWithWinner: 0,
         userWinsTogether: 0,
         playerWins: 0,
+        userWinRatePct: 0,
+        rivalWinRatePct: 0,
         matches: [],
         topGames: [],
       };
@@ -952,8 +961,11 @@ export function computeRetrospectiveData(params: {
       entry.playCount += pCount;
       entry.totalMinutes += dur;
       if (!entry.thumb && p.thumb) entry.thumb = p.thumb;
-      if (victoryEval.userWon) entry.userWinsTogether += pCount;
-      if (Number(p.fl_vencedor) === 1) entry.playerWins += pCount;
+      if (victoryEval.hasMarkedWinner) {
+        entry.matchesWithWinner += pCount;
+        if (victoryEval.userWon) entry.userWinsTogether += pCount;
+        if (Number(p.fl_vencedor) === 1) entry.playerWins += pCount;
+      }
       entry.matches.push(m);
       coPlayersMap.set(pKey, entry);
     }
@@ -1172,10 +1184,30 @@ export function computeRetrospectiveData(params: {
     ? Math.round((userWinsCount / matchesWithWinnerCount) * 100)
     : 0;
 
-  // Co-jogadores, grupos e expansões
+  // Co-jogadores, matriz de rivais, grupos e expansões
+  for (const cp of coPlayersMap.values()) {
+    cp.userWinRatePct =
+      cp.matchesWithWinner > 0 ? Math.round((cp.userWinsTogether / cp.matchesWithWinner) * 100) : 0;
+    cp.rivalWinRatePct =
+      cp.matchesWithWinner > 0 ? Math.round((cp.playerWins / cp.matchesWithWinner) * 100) : 0;
+  }
+
   const coPlayers = Array.from(coPlayersMap.values()).sort(
     (a, b) => b.playCount - a.playCount || b.totalMinutes - a.totalMinutes || a.name.localeCompare(b.name)
   );
+  const rivalryMatrix = [...coPlayers].sort(
+    (a, b) => b.playCount - a.playCount || b.playerWins - a.playerWins || a.name.localeCompare(b.name)
+  );
+  const rivalryWithDecision = rivalryMatrix.filter(r => r.matchesWithWinner >= 2);
+  const nemesis =
+    [...rivalryWithDecision]
+      .filter(r => r.playerWins > 0)
+      .sort((a, b) => b.playerWins - a.playerWins || b.rivalWinRatePct - a.rivalWinRatePct)[0] || null;
+  const goldenPartner =
+    [...rivalryWithDecision]
+      .filter(r => r.userWinsTogether > 0)
+      .sort((a, b) => b.userWinRatePct - a.userWinRatePct || b.userWinsTogether - a.userWinsTogether)[0] || null;
+
   const topGroups = Array.from(groupsMap.values()).sort((a, b) => b.count - a.count);
   const topExpansionsPlayed = Array.from(expansionsMap.values()).sort((a, b) => b.count - a.count);
 
@@ -1364,6 +1396,9 @@ export function computeRetrospectiveData(params: {
     topWeekday,
 
     coPlayers,
+    rivalryMatrix,
+    nemesis,
+    goldenPartner,
     topGroups,
     topExpansionsPlayed,
   };

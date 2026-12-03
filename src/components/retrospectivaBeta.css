@@ -1,0 +1,1992 @@
+/* ============================================================================
+   Retrospectiva Beta — Identidade Controle BG & Tipografia de Capas de Jogos
+   ============================================================================ */
+
+.rb-root {
+  --rb-edge: clamp(1.1rem, 6vw, 7.5rem);
+  --rb-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Padrão: Tema "Controle BG" (Azul Petróleo + Âmbar + Cinzel / Space Grotesk) */
+  --rb-font-display: 'Cinzel', Georgia, serif;
+  --rb-font-kicker: 'Space Grotesk', sans-serif;
+  --rb-font-body: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --rb-display-tracking: -0.02em;
+  --rb-display-lh: 0.94;
+
+  --rb-rail-bg: #0b1d2e;
+  --rb-rail-fg: #f4efe2;
+  --rb-accent: #f4781f;
+
+  --rb-hero-bg: #0f2d47;
+  --rb-hero-glow: #1b5c8a;
+  --rb-hero-fg: #f4efe2;
+
+  --rb-ritmo-bg: #132a42;
+  --rb-ritmo-fg: #f4efe2;
+  --rb-ritmo-card: rgba(8, 22, 36, 0.55);
+  --rb-ritmo-active-bg: #0a1b2b;
+  --rb-ritmo-active-border: #f5b841;
+  --rb-ritmo-foot-bg: #f4efe2;
+  --rb-ritmo-foot-fg: #102132;
+  --rb-ritmo-bar: #134066;
+
+  --rb-jogos-bg: #c94d24;
+  --rb-jogos-fg: #fff7eb;
+  --rb-jogos-photo: #f7eedb;
+  --rb-jogos-photo-ink: #1e1916;
+  --rb-jogos-foot-bg: #e79873;
+  --rb-jogos-foot-fg: #1c1512;
+
+  --rb-cartas-bg: #4a153b;
+  --rb-cartas-fg: #f8eed9;
+  --rb-cartas-foot-bg: #310c27;
+  --rb-cartas-card-alt: #f4781f;
+  --rb-cartas-card-ink: #2a0d22;
+
+  --rb-tempo-bg: #111322;
+  --rb-tempo-fg: #f5c451;
+  --rb-tempo-sub: #d7ccb2;
+  --rb-tempo-foot-bg: #1c2036;
+
+  --rb-mesa-bg: #0f3329;
+  --rb-mesa-fg: #f2ebd7;
+  --rb-mesa-foot-bg: #0b261e;
+  --rb-mesa-rim: #b98148;
+  --rb-mesa-highlight: #f5c451;
+
+  --rb-estante-bg: #eae2d0;
+  --rb-estante-fg: #182330;
+
+  font-family: var(--rb-font-body);
+  color: var(--rb-rail-fg);
+  background: var(--rb-rail-bg);
+  margin: 0 -2rem -1.75rem -2rem;
+  width: calc(100% + 4rem);
+  overflow-x: clip;
+  position: relative;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Tema 2: "Euro Clássico" (Verde Musgo + Pergaminho + Bordô + Fraunces) */
+.rb-root[data-rb-theme='euro'] {
+  --rb-font-display: 'Fraunces', Georgia, serif;
+  --rb-font-kicker: 'DM Sans', sans-serif;
+  --rb-font-body: 'DM Sans', 'Inter', sans-serif;
+  --rb-display-tracking: -0.04em;
+  --rb-display-lh: 0.9;
+
+  --rb-rail-bg: #1f1713;
+  --rb-rail-fg: #f6efe0;
+  --rb-accent: #d4a03c;
+
+  --rb-hero-bg: #264336;
+  --rb-hero-glow: #3c6b54;
+  --rb-hero-fg: #f6efe0;
+
+  --rb-ritmo-bg: #1f3c4c;
+  --rb-ritmo-fg: #f6efe0;
+  --rb-ritmo-card: rgba(15, 32, 42, 0.52);
+  --rb-ritmo-active-bg: #122530;
+  --rb-ritmo-active-border: #d4a03c;
+  --rb-ritmo-foot-bg: #f6efe0;
+  --rb-ritmo-foot-fg: #241b15;
+  --rb-ritmo-bar: #264336;
+
+  --rb-jogos-bg: #8a2c38;
+  --rb-jogos-fg: #fbf3e4;
+  --rb-jogos-photo: #f7eedb;
+  --rb-jogos-photo-ink: #241616;
+  --rb-jogos-foot-bg: #d9a794;
+  --rb-jogos-foot-fg: #221414;
+
+  --rb-cartas-bg: #1d4468;
+  --rb-cartas-fg: #f6efe0;
+  --rb-cartas-foot-bg: #14304b;
+  --rb-cartas-card-alt: #d4a03c;
+  --rb-cartas-card-ink: #14283e;
+
+  --rb-tempo-bg: #1d1614;
+  --rb-tempo-fg: #e7be6a;
+  --rb-tempo-sub: #d7cab4;
+  --rb-tempo-foot-bg: #2c211d;
+
+  --rb-mesa-bg: #25402b;
+  --rb-mesa-fg: #f5eedb;
+  --rb-mesa-foot-bg: #1b3020;
+  --rb-mesa-rim: #9b6a3a;
+  --rb-mesa-highlight: #e7be6a;
+
+  --rb-estante-bg: #e7decb;
+  --rb-estante-fg: #231a14;
+}
+
+/* Tema 3: "Caixa Arcade" (Roxo Galáctico + Ciano + Magenta + Syne / Chakra Petch) */
+.rb-root[data-rb-theme='arcade'] {
+  --rb-font-display: 'Syne', sans-serif;
+  --rb-font-kicker: 'Chakra Petch', sans-serif;
+  --rb-font-body: 'Space Grotesk', 'Inter', sans-serif;
+  --rb-display-tracking: -0.04em;
+  --rb-display-lh: 0.88;
+
+  --rb-rail-bg: #0c0918;
+  --rb-rail-fg: #f2f5ff;
+  --rb-accent: #22d3ee;
+
+  --rb-hero-bg: #1b1042;
+  --rb-hero-glow: #7c3aed;
+  --rb-hero-fg: #f2f5ff;
+
+  --rb-ritmo-bg: #17123b;
+  --rb-ritmo-fg: #f2f5ff;
+  --rb-ritmo-card: rgba(9, 6, 28, 0.55);
+  --rb-ritmo-active-bg: #0b0722;
+  --rb-ritmo-active-border: #22d3ee;
+  --rb-ritmo-foot-bg: #eef2ff;
+  --rb-ritmo-foot-fg: #140e2e;
+  --rb-ritmo-bar: #5b21b6;
+
+  --rb-jogos-bg: #be185d;
+  --rb-jogos-fg: #fff1f5;
+  --rb-jogos-photo: #fff7ed;
+  --rb-jogos-photo-ink: #1e0b1a;
+  --rb-jogos-foot-bg: #f472b6;
+  --rb-jogos-foot-fg: #1b0918;
+
+  --rb-cartas-bg: #0e4a5c;
+  --rb-cartas-fg: #ecfeff;
+  --rb-cartas-foot-bg: #09323f;
+  --rb-cartas-card-alt: #22d3ee;
+  --rb-cartas-card-ink: #082732;
+
+  --rb-tempo-bg: #0f0c1d;
+  --rb-tempo-fg: #a3e635;
+  --rb-tempo-sub: #cbe59a;
+  --rb-tempo-foot-bg: #1a1530;
+
+  --rb-mesa-bg: #0e3832;
+  --rb-mesa-fg: #ecfdf5;
+  --rb-mesa-foot-bg: #092824;
+  --rb-mesa-rim: #7e5bef;
+  --rb-mesa-highlight: #22d3ee;
+
+  --rb-estante-bg: #e0f2fe;
+  --rb-estante-fg: #0c1b33;
+}
+
+@media (max-width: 768px) {
+  .rb-root {
+    margin: 0 -0.75rem -1rem -0.75rem;
+    width: calc(100% + 1.5rem);
+  }
+}
+
+.rb-root *,
+.rb-root *::before,
+.rb-root *::after {
+  box-sizing: border-box;
+}
+
+.rb-root button,
+.rb-root select {
+  font-family: inherit;
+}
+
+/* ============================================================================
+   1. Sticky Header (.rb-rail)
+   ============================================================================ */
+
+.rb-rail {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  min-height: 4.25rem;
+  padding: 0.55rem var(--rb-edge);
+  background: var(--rb-rail-bg);
+  color: var(--rb-rail-fg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.rb-rail-left {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  justify-self: start;
+}
+
+.rb-rail-back {
+  background: transparent;
+  border: none;
+  color: var(--rb-rail-fg);
+  font-family: var(--rb-font-kicker);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.35rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  text-decoration: none;
+}
+
+.rb-rail-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+.rb-brand-meeple {
+  color: var(--rb-accent);
+  flex-shrink: 0;
+}
+
+.rb-beta-tag {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.42rem;
+  border: 1px solid var(--rb-accent);
+  color: var(--rb-accent);
+}
+
+.rb-rail-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.85rem, 2.2vw, 2rem);
+  justify-self: center;
+}
+
+.rb-rail-link {
+  background: transparent;
+  border: none;
+  color: rgba(248, 242, 223, 0.72);
+  font-family: var(--rb-font-kicker);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.35rem 0;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.rb-rail-link:hover,
+.rb-rail-link.active {
+  color: var(--rb-rail-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--rb-accent);
+  text-underline-offset: 0.34em;
+  text-decoration-thickness: 2px;
+}
+
+.rb-rail-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-self: end;
+}
+
+.rb-select {
+  appearance: none;
+  background: var(--rb-rail-bg);
+  color: var(--rb-rail-fg);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 0;
+  padding: 0.36rem 1.65rem 0.36rem 0.65rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--rb-rail-fg) 50%),
+    linear-gradient(135deg, var(--rb-rail-fg) 50%, transparent 50%);
+  background-position: calc(100% - 12px) 50%, calc(100% - 7px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.rb-select.theme-select {
+  border-color: var(--rb-accent);
+  color: var(--rb-accent);
+}
+
+.rb-select:focus-visible {
+  outline: 2px solid var(--rb-accent);
+  outline-offset: 2px;
+}
+
+.rb-rail-icon-btn {
+  background: transparent;
+  color: var(--rb-rail-fg);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0;
+  height: 31px;
+  padding: 0 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.rb-rail-icon-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--rb-rail-fg);
+}
+
+.rb-rail-icon-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 960px) {
+  .rb-rail-icon-label {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .rb-rail {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 0.55rem;
+    padding: 0.6rem var(--rb-edge);
+  }
+
+  .rb-rail-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .rb-rail-right {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .rb-rail-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    padding-top: 0.45rem;
+    gap: 0.4rem;
+    overflow-x: auto;
+  }
+}
+
+/* ============================================================================
+   2. Hero (#rb-abertura) — Hexágono Controle BG + Mosaico de Capas
+   ============================================================================ */
+
+.rb-hero {
+  position: relative;
+  min-height: calc(100svh - 4.25rem);
+  background: radial-gradient(ellipse at 74% 42%, var(--rb-hero-glow), transparent 58%), var(--rb-hero-bg);
+  color: var(--rb-hero-fg);
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(2.2rem, 5vw, 4rem) var(--rb-edge);
+  overflow: hidden;
+}
+
+/* Textura hexagonal sutil remetendo ao emblema do Controle BG */
+.rb-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='110.85' viewBox='0 0 64 110.85'%3E%3Cpath d='M32 0L64 18.47V55.42L32 73.9L0 55.42V18.47Z M32 73.9V110.85 M0 55.42L-32 73.9 M64 55.42L96 73.9' fill='none' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 64px 111px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 38%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.45) 38%, #000 100%);
+}
+
+.rb-hero-copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.35rem;
+}
+
+.rb-eyebrow {
+  margin: 0;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.9;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.rb-hero-title {
+  margin: 0;
+  font-family: var(--rb-font-display);
+  font-size: clamp(3.3rem, 7.6vw, 7.8rem);
+  font-weight: 900;
+  line-height: var(--rb-display-lh);
+  letter-spacing: var(--rb-display-tracking);
+  color: var(--rb-hero-fg);
+}
+
+.rb-hero-dot {
+  color: var(--rb-accent);
+}
+
+.rb-hero-pitch {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.35vw, 1.12rem);
+  line-height: 1.5;
+  max-width: 40ch;
+  opacity: 0.88;
+}
+
+.rb-hero-userline {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.84rem;
+  opacity: 0.88;
+}
+
+.rb-hero-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+  object-fit: cover;
+  border: 1px solid var(--rb-accent);
+}
+
+.rb-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.rb-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.75rem 1.35rem;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  color: var(--rb-hero-fg);
+  font-family: var(--rb-font-kicker);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s var(--rb-ease), color 0.2s var(--rb-ease), transform 0.2s var(--rb-ease);
+}
+
+.rb-start:hover {
+  background: var(--rb-accent);
+  border-color: var(--rb-accent);
+  color: #0b1622;
+  transform: translateY(-2px);
+}
+
+.rb-hero-art {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-ribbon-stage {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 720 / 425;
+}
+
+.rb-ribbon-svg-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+.rb-ribbon-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(32px, 4.2vw, 52px);
+  height: clamp(32px, 4.2vw, 52px);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: 0.18rem 0.24rem var(--rb-rail-bg);
+  background: var(--rb-rail-bg);
+  transform: translate(-50%, -50%);
+  will-change: left, top, transform;
+}
+
+.rb-ribbon-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rb-ribbon-tile-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--rb-hero-fg);
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(244, 120, 31, 0.28),
+    rgba(244, 120, 31, 0.28) 6px,
+    rgba(11, 29, 46, 0.6) 6px,
+    rgba(11, 29, 46, 0.6) 12px
+  );
+}
+
+.rb-ribbon-toggle {
+  align-self: flex-end;
+  margin-top: 0.75rem;
+  background: rgba(11, 29, 46, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 0;
+  color: var(--rb-hero-fg);
+  padding: 0.42rem 0.85rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rb-ribbon-toggle:hover {
+  background: var(--rb-accent);
+  border-color: var(--rb-accent);
+  color: #0b1622;
+}
+
+@media (max-width: 860px) {
+  .rb-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding-block: 2.5rem 2.2rem;
+  }
+
+  .rb-ribbon-stage {
+    max-width: 520px;
+  }
+}
+
+/* Notice Strip */
+.rb-notice {
+  background: var(--rb-rail-bg);
+  color: var(--rb-rail-fg);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 1rem var(--rb-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rb-notice p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.rb-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.rb-btn-sharp {
+  background: transparent;
+  color: currentColor;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 0.48rem 0.95rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rb-btn-sharp:hover {
+  background: var(--rb-accent);
+  border-color: var(--rb-accent);
+  color: #0b1622;
+}
+
+/* ============================================================================
+   3. Sticky Scrollytelling Architecture & Shared Chapter Elements
+   ============================================================================ */
+
+.rb-section {
+  position: relative;
+  scroll-margin-top: 4.25rem;
+}
+
+.rb-runway {
+  position: relative;
+  min-height: calc(100svh + var(--rb-travel, 90svh));
+}
+
+.rb-stage {
+  position: sticky;
+  top: 4.25rem;
+  min-height: calc(100svh - 4.25rem);
+  padding: clamp(1.3rem, 3.6vw, 2.8rem) var(--rb-edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  overflow: hidden;
+  background-image: repeating-radial-gradient(
+    ellipse at 50% 54%,
+    rgba(255, 255, 255, 0.045) 0 1px,
+    transparent 1px 4.75rem
+  );
+}
+
+.rb-stage-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  position: relative;
+  z-index: 2;
+}
+
+.rb-stage-title {
+  margin: 0;
+  font-family: var(--rb-font-display);
+  font-size: clamp(2.5rem, 6.4vw, 6.4rem);
+  font-weight: 900;
+  line-height: var(--rb-display-lh);
+  letter-spacing: var(--rb-display-tracking);
+  max-width: 15ch;
+}
+
+.rb-stage-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  max-width: 44ch;
+  opacity: 0.88;
+}
+
+.rb-foot {
+  padding: clamp(2.4rem, 5vw, 4.4rem) var(--rb-edge);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.8rem, 3.6vw, 3rem);
+}
+
+/* Findings Cards */
+.rb-findings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rb-findings.single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 720px;
+}
+
+.rb-finding {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.rb-finding h3 {
+  margin: 0;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.84;
+}
+
+.rb-finding-val {
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.45rem, 2.7vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: var(--rb-display-tracking);
+}
+
+.rb-finding p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  opacity: 0.9;
+}
+
+/* KPI Figures */
+.rb-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem 2.2rem;
+  margin: 0;
+}
+
+.rb-figure-item {
+  border-top: 1px solid currentColor;
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.rb-figure-item dd {
+  margin: 0;
+  order: 1;
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.85rem, 4vw, 4.1rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--rb-display-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-figure-item dt {
+  margin: 0;
+  order: 2;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  opacity: 0.86;
+}
+
+.rb-caption {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  opacity: 0.9;
+}
+
+/* Split 2-column lists */
+.rb-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.rb-list-block h3 {
+  margin: 0 0 0.85rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rb-hairline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid currentColor;
+}
+
+.rb-hairline-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.68rem 0;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.28);
+  font-size: 0.92rem;
+}
+
+.rb-hairline-row.clickable {
+  cursor: pointer;
+  width: 100%;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  color: inherit;
+  text-align: left;
+}
+
+.rb-hairline-row.clickable:hover {
+  opacity: 0.76;
+}
+
+.rb-hairline-sub {
+  display: block;
+  font-size: 0.76rem;
+  opacity: 0.74;
+  margin-top: 0.12rem;
+}
+
+.rb-hairline-val {
+  font-family: var(--rb-font-kicker);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* 8-Column Cover Grid (.rb-hand) */
+.rb-hand-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rb-hand-head h3 {
+  margin: 0;
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.4rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.08;
+}
+
+.rb-hand-head p {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.rb-hand-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 1.1rem 0.9rem;
+}
+
+.rb-hand-card {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rb-hand-card:hover .rb-cover {
+  transform: translate(-2px, -3px);
+}
+
+.rb-cover {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 0;
+  overflow: hidden;
+  background: rgba(16, 16, 53, 0.15);
+  box-shadow: 0.3rem 0.4rem var(--rb-rail-bg);
+  transition: transform 0.2s var(--rb-ease);
+}
+
+.rb-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rb-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(16, 16, 53, 0.12),
+    rgba(16, 16, 53, 0.12) 8px,
+    rgba(255, 255, 255, 0.15) 8px,
+    rgba(255, 255, 255, 0.15) 16px
+  );
+}
+
+.rb-hand-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rb-hand-meta {
+  font-size: 0.74rem;
+  opacity: 0.76;
+}
+
+@media (max-width: 1024px) {
+  .rb-hand-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .rb-findings,
+  .rb-split {
+    grid-template-columns: 1fr;
+  }
+
+  .rb-hand-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.9rem 0.65rem;
+  }
+
+  .rb-runway {
+    min-height: auto;
+  }
+
+  .rb-stage {
+    position: relative;
+    top: 0;
+    min-height: auto;
+  }
+}
+
+/* ============================================================================
+   4. Section 2: #rb-ritmo (Ritmo da Mesa)
+   ============================================================================ */
+
+.rb-stage--ritmo {
+  background-color: var(--rb-ritmo-bg);
+  color: var(--rb-ritmo-fg);
+}
+
+.rb-calendar-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  position: relative;
+  z-index: 2;
+}
+
+.rb-calendar-month {
+  border-radius: 0.32rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--rb-ritmo-card);
+  padding: 0.6rem 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  transition: border-color 0.2s var(--rb-ease), background 0.2s var(--rb-ease), opacity 0.25s ease;
+}
+
+.rb-calendar-month.dimmed {
+  opacity: 0.48;
+}
+
+.rb-calendar-month[data-current='true'] {
+  border-color: var(--rb-ritmo-active-border);
+  background: var(--rb-ritmo-active-bg);
+  box-shadow: 0 0 0 1px var(--rb-ritmo-active-border);
+  opacity: 1;
+}
+
+.rb-month-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rb-month-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.rb-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.rb-day-sq {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 2px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: default;
+  transition: transform 0.12s ease;
+}
+
+.rb-day-sq[data-intensity='1'] {
+  background: #60a5fa;
+  cursor: pointer;
+}
+
+.rb-day-sq[data-intensity='2'] {
+  background: #f8f2df;
+  cursor: pointer;
+}
+
+.rb-day-sq[data-intensity='3'] {
+  background: #fbbf24;
+  cursor: pointer;
+}
+
+.rb-day-sq[data-intensity='4'] {
+  background: var(--rb-accent);
+  cursor: pointer;
+}
+
+.rb-day-sq:not(:disabled):hover {
+  transform: scale(1.28);
+  outline: 1.5px solid #ffffff;
+  z-index: 2;
+}
+
+.rb-ritmo-counter-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 2;
+}
+
+.rb-ritmo-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  opacity: 0.8;
+}
+
+.rb-ritmo-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.rb-stage-counter {
+  margin-left: auto;
+  text-align: right;
+}
+
+.rb-stage-counter-kicker {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.rb-stage-counter-val {
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.08;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-foot--ritmo {
+  background: var(--rb-ritmo-foot-bg);
+  color: var(--rb-ritmo-foot-fg);
+}
+
+.rb-week-summary h3 {
+  margin: 0 0 1rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.rb-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.8vw, 1.4rem);
+  align-items: end;
+  height: 185px;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.6rem;
+}
+
+.rb-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.rb-bar-btn {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  color: inherit;
+}
+
+.rb-bar-btn:disabled {
+  cursor: default;
+}
+
+.rb-bar-count {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-bar-fill {
+  width: 100%;
+  max-width: 72px;
+  min-height: 4px;
+  background: var(--rb-ritmo-bar);
+  border-radius: 0;
+  transition: height 0.4s var(--rb-ease), background 0.15s ease;
+}
+
+.rb-bar-btn:not(:disabled):hover .rb-bar-fill {
+  background: var(--rb-accent);
+}
+
+.rb-bar-lbl {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .rb-calendar-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .rb-calendar-board {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .rb-calendar-month {
+    padding: 0.45rem;
+  }
+}
+
+/* ============================================================================
+   5. Section 3: #rb-jogos (As caixas que abriram — Curved Arc Gallery)
+   ============================================================================ */
+
+.rb-stage--jogos {
+  background-color: var(--rb-jogos-bg);
+  color: var(--rb-jogos-fg);
+}
+
+.rb-gallery {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-block: auto;
+}
+
+.rb-gallery-viewport {
+  position: relative;
+  height: clamp(235px, 34vw, 330px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.rb-gallery-photo {
+  position: absolute;
+  width: clamp(132px, 16vw, 198px);
+  background: var(--rb-jogos-photo);
+  border: 1px solid #321927;
+  border-radius: 0.45rem;
+  padding: 0.5rem 0.5rem 1.05rem;
+  box-shadow: 0 0.35rem rgba(20, 10, 10, 0.45), 0 0.8rem 1.4rem rgba(20, 10, 10, 0.32);
+  cursor: pointer;
+  color: var(--rb-jogos-photo-ink);
+  text-align: left;
+  transition: transform 0.52s var(--rb-ease), opacity 0.4s ease, box-shadow 0.25s ease;
+  will-change: transform;
+}
+
+.rb-gallery-photo:hover {
+  box-shadow: 0 0.5rem rgba(20, 10, 10, 0.52), 0 1.2rem 2rem rgba(20, 10, 10, 0.44);
+}
+
+.rb-gallery-photo-imgwrap {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #e9d6b8;
+  border: 1px solid rgba(50, 25, 39, 0.2);
+}
+
+.rb-gallery-photo-imgwrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.rb-gallery-photo-caption {
+  margin-top: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rb-gallery-dock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  padding-top: 1rem;
+}
+
+.rb-gallery-rank {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
+.rb-gallery-active-title {
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.3rem, 2.6vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.08;
+  margin: 0.15rem 0;
+}
+
+.rb-gallery-active-plays {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.rb-gallery-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.rb-gallery-controls button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--rb-jogos-photo-ink);
+  background: var(--rb-jogos-photo);
+  color: var(--rb-jogos-photo-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.rb-gallery-controls button:hover {
+  background: var(--rb-jogos-photo-ink);
+  color: var(--rb-jogos-photo);
+  transform: translateY(-2px);
+}
+
+.rb-foot--jogos {
+  background: var(--rb-jogos-foot-bg);
+  color: var(--rb-jogos-foot-fg);
+}
+
+/* ============================================================================
+   6. Section 4: #rb-cartas (Cartas em escala — 21 Playing Cards Rig)
+   ============================================================================ */
+
+.rb-stage--cartas {
+  background-color: var(--rb-cartas-bg);
+  color: var(--rb-cartas-fg);
+}
+
+.rb-card-cinema-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex: 1;
+}
+
+.rb-card-rig {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 34vw, 330px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.rb-scene-card {
+  position: absolute;
+  width: clamp(56px, 6.2vw, 82px);
+  height: clamp(80px, 8.8vw, 116px);
+  border-radius: 9%;
+  border: 2px solid var(--rb-cartas-card-ink);
+  box-shadow: 0.25rem 0.32rem rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.3rem 0.38rem;
+  font-weight: 900;
+  color: var(--rb-cartas-card-ink);
+  transition: transform 0.55s var(--rb-ease);
+  will-change: transform;
+  user-select: none;
+}
+
+.rb-scene-card.cream {
+  background: #f9edcc;
+}
+
+.rb-scene-card.orange {
+  background: var(--rb-cartas-card-alt);
+}
+
+.rb-scene-card-corner {
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.rb-scene-card-center {
+  align-self: center;
+  font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+  line-height: 1;
+}
+
+.rb-scene-card-corner.bottom {
+  align-self: flex-end;
+  transform: rotate(180deg);
+}
+
+.rb-film-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.rb-beat-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rb-beat-pill {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 0;
+  color: inherit;
+  padding: 0.3rem 0.6rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rb-beat-pill.active {
+  background: var(--rb-cartas-fg);
+  color: var(--rb-cartas-foot-bg);
+  border-color: var(--rb-cartas-fg);
+}
+
+.rb-film-metrics {
+  text-align: right;
+  margin-left: auto;
+}
+
+.rb-film-metrics strong {
+  display: block;
+  font-family: var(--rb-font-display);
+  font-size: clamp(2.4rem, 6.8vw, 6.4rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: var(--rb-display-tracking);
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-film-metrics span {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.92rem;
+  opacity: 0.9;
+}
+
+.rb-foot--cartas {
+  background: var(--rb-cartas-foot-bg);
+  color: var(--rb-cartas-fg);
+}
+
+.rb-card-leader {
+  border-left: 0.3rem solid currentColor;
+  padding-left: 1.25rem;
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  max-width: 48ch;
+  margin: 0;
+}
+
+/* ============================================================================
+   7. Section 5: #rb-tempo (Tempo à mesa — SVG Analog Clock 24h)
+   ============================================================================ */
+
+.rb-stage--tempo {
+  background-color: var(--rb-tempo-bg);
+  color: var(--rb-tempo-fg);
+}
+
+.rb-tempo-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-block: auto;
+}
+
+.rb-clock-svg {
+  width: clamp(220px, 28vw, 340px);
+  height: clamp(220px, 28vw, 340px);
+  flex-shrink: 0;
+  overflow: visible;
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.45));
+}
+
+.rb-foot--tempo {
+  background: var(--rb-tempo-foot-bg);
+  color: var(--rb-tempo-fg);
+}
+
+.rb-time-records {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 1.5rem clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.rb-longest-play {
+  border: 1px solid rgba(247, 228, 162, 0.45);
+  border-radius: 0;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.rb-longest-play:hover {
+  background: rgba(246, 224, 146, 0.06);
+}
+
+.rb-longest-play-kicker {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.rb-longest-play strong {
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.9rem, 3.8vw, 3.1rem);
+  font-weight: 900;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.04;
+}
+
+.rb-longest-play-game {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.rb-longest-play-date {
+  font-size: 0.86rem;
+  color: var(--rb-tempo-sub);
+}
+
+@media (max-width: 780px) {
+  .rb-time-records {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   8. Section 6: #rb-mesa (Do outro lado da mesa — Meeple em órbita)
+   ============================================================================ */
+
+.rb-stage--mesa {
+  background-color: var(--rb-mesa-bg);
+  color: var(--rb-mesa-fg);
+}
+
+.rb-table-sequence {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  margin-block: auto;
+}
+
+.rb-table-board {
+  position: relative;
+  width: clamp(200px, 26vw, 300px);
+  height: clamp(200px, 26vw, 300px);
+  border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.06), rgba(0, 0, 0, 0.28));
+  border: 14px solid var(--rb-mesa-rim);
+  box-shadow: inset 0 0 0 2px rgba(245, 237, 207, 0.25), 0 18px 38px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-table-inner-ring {
+  width: 68%;
+  height: 68%;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(245, 237, 207, 0.35);
+}
+
+.rb-table-orbit {
+  position: absolute;
+  inset: -26px;
+  pointer-events: none;
+  transition: transform 0.25s linear;
+}
+
+.rb-table-meeple {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  color: var(--rb-mesa-highlight);
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.65));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-table-stations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.rb-station {
+  border-left: 2px solid rgba(245, 237, 207, 0.24);
+  padding-left: 1rem;
+  opacity: 0.42;
+  transition: opacity 0.25s ease, border-color 0.25s ease;
+}
+
+.rb-station.active {
+  opacity: 1;
+  border-left-color: var(--rb-mesa-highlight);
+}
+
+.rb-station-kicker {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.rb-station-val {
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.9rem, 4.1vw, 3.7rem);
+  font-weight: 900;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.02;
+  margin: 0.2rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-station-desc {
+  font-size: 0.88rem;
+  opacity: 0.88;
+}
+
+.rb-foot--mesa {
+  background: var(--rb-mesa-foot-bg);
+  color: var(--rb-mesa-fg);
+}
+
+.rb-companion-heading {
+  margin: 0;
+  text-align: center;
+  font-family: var(--rb-font-display);
+  font-size: clamp(1.8rem, 4vw, 3.3rem);
+  font-weight: 900;
+  letter-spacing: var(--rb-display-tracking);
+  line-height: 1.02;
+}
+
+.rb-companion-stadium {
+  border: 10px solid var(--rb-mesa-rim);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(245, 237, 207, 0.22), 0 18px 40px rgba(0, 0, 0, 0.35);
+  padding: clamp(1.5rem, 3.5vw, 2.75rem) clamp(1.5rem, 5vw, 4rem);
+}
+
+.rb-companion-roster {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.rb-seat {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(245, 237, 207, 0.2);
+  background: rgba(255, 255, 255, 0.03);
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.rb-seat:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rb-seat.highlight {
+  border-color: var(--rb-mesa-highlight);
+  background: rgba(255, 230, 173, 0.08);
+}
+
+.rb-seat-token {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  background: #77cfa0;
+  border: 2px solid #0d2118;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rb-font-kicker);
+  font-weight: 800;
+  font-size: 0.84rem;
+  color: #0d2118;
+}
+
+.rb-seat.highlight .rb-seat-token {
+  background: var(--rb-mesa-highlight);
+}
+
+.rb-seat-name {
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rb-seat-meta {
+  font-size: 0.78rem;
+  opacity: 0.84;
+  margin-top: 0.15rem;
+}
+
+.rb-seat-badge {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-family: var(--rb-font-kicker);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.4rem;
+  background: var(--rb-mesa-highlight);
+  color: #10291e;
+}
+
+@media (max-width: 900px) {
+  .rb-table-sequence {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .rb-table-stations {
+    width: 100%;
+  }
+
+  .rb-companion-stadium {
+    border-radius: 1.75rem;
+  }
+
+  .rb-companion-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rb-table-stations,
+  .rb-companion-roster {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   9. Section 7: #rb-estante (Da mesa à estante)
+   ============================================================================ */
+
+.rb-stage--estante {
+  background-color: var(--rb-estante-bg);
+  color: var(--rb-estante-fg);
+  background-image: repeating-radial-gradient(
+    ellipse at 50% 54%,
+    rgba(27, 21, 64, 0.05) 0 1px,
+    transparent 1px 4.75rem
+  );
+}
+
+.rb-shelf-rig {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-block: auto;
+}
+
+.rb-shelf-rows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.rb-shelf-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 170px;
+  padding: 0 0.75rem 0 0.75rem;
+  border-bottom: 10px solid var(--rb-estante-fg);
+}
+
+.rb-spine {
+  flex: 1;
+  min-width: 24px;
+  max-width: 60px;
+  border: 2px solid var(--rb-estante-fg);
+  box-shadow: 0.25rem 0 var(--rb-estante-fg);
+  padding: 0.45rem 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  color: #f8f2df;
+  overflow: hidden;
+  transition: transform 0.2s var(--rb-ease);
+}
+
+.rb-spine:hover {
+  transform: translateY(-6px);
+}
+
+.rb-spine.coral { background: #c94d24; color: #fff7eb; }
+.rb-spine.indigo { background: #134066; color: #f4efe2; }
+.rb-spine.forest { background: #1c563d; color: #f4efe2; }
+.rb-spine.mustard { background: #e8a838; color: #182330; }
+
+.rb-spine-band {
+  width: 82%;
+  background: #f8f2df;
+  color: #182330;
+  padding: 0.25rem 0.15rem;
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-align: center;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 75%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rb-foot--estante {
+  background: var(--rb-estante-bg);
+  color: var(--rb-estante-fg);
+  border-top: 1px solid rgba(27, 21, 64, 0.18);
+}
+
+.rb-shelf-finance {
+  border: 1px solid var(--rb-estante-fg);
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rb-shelf-finance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rb-shelf-finance-head span {
+  font-family: var(--rb-font-kicker);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 780px) {
+  .rb-shelf-rows {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+   10. Footer
+   ============================================================================ */
+
+.rb-footer {
+  background: var(--rb-rail-bg);
+  color: var(--rb-rail-fg);
+  padding: 2rem var(--rb-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.rb-footer button {
+  background: transparent;
+  border: none;
+  color: var(--rb-rail-fg);
+  font-family: var(--rb-font-kicker);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.35rem 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.rb-footer button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-ribbon-tile,
+  .rb-gallery-photo,
+  .rb-scene-card,
+  .rb-table-orbit,
+  .rb-bar-fill,
+  .rb-cover,
+  .rb-spine {
+    transition: none !important;
+  }
+}

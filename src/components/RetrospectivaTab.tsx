@@ -23,6 +23,7 @@ import {
   Wand2,
   BarChart3,
   Package,
+  Swords,
 } from 'lucide-react';
 import {
   PieChart,
@@ -60,8 +61,10 @@ import {
   type RankedEntityGroup,
 } from '../utils/retrospectiveUtils';
 import { normalizeGameName } from '../utils/nameMatcher';
+import { extractAvailableMatchYears } from '../utils/playerInteractionsUtils';
 import { RetrospectiveDrilldownModal } from './RetrospectiveDrilldownModal';
 import { CollectionDatesModal } from './CollectionDatesModal';
+import { GameBubbleChart } from './GameBubbleChart';
 import '../components.css';
 
 interface RetrospectivaTabProps {
@@ -124,10 +127,19 @@ export function RetrospectivaTab({
   const [showAllMostPlayed, setShowAllMostPlayed] = useState(false);
   const [showAllDebuts, setShowAllDebuts] = useState(false);
   const [showAllPlayers, setShowAllPlayers] = useState(false);
+  const [showAllRivals, setShowAllRivals] = useState(false);
   const [monthlyMetric, setMonthlyMetric] = useState<'plays' | 'hours'>('plays');
+  const [bubbleYear, setBubbleYear] = useState<string>(() => String(new Date().getFullYear()));
+  const [bubbleMonth, setBubbleMonth] = useState<string>('todos');
 
   const [drilldown, setDrilldown] = useState<RetrospectiveDrilldownData | null>(null);
   const [isDatesModalOpen, setIsDatesModalOpen] = useState(false);
+
+  useEffect(() => {
+    setBubbleYear(selectedYear === 'all' ? 'todos' : String(selectedYear));
+  }, [selectedYear]);
+
+  const bubbleAvailableYears = useMemo(() => extractAvailableMatchYears(matches), [matches]);
 
   // Carregar cache local ao montar
   useEffect(() => {
@@ -1724,6 +1736,33 @@ export function RetrospectivaTab({
               </div>
             )}
 
+            {/* Mosaico de Jogos Jogados (Gráfico de Bolhas) */}
+            {matches.length > 0 && (
+              <GameBubbleChart
+                matches={matches}
+                games={games}
+                title="Mosaico de Jogos Jogados"
+                showPeriodFilters={true}
+                yearFilter={bubbleYear}
+                availableYears={bubbleAvailableYears}
+                onYearFilterChange={setBubbleYear}
+                monthFilter={bubbleMonth}
+                onMonthFilterChange={setBubbleMonth}
+                onSelectBubble={bubble =>
+                  openMatchesDrilldown(
+                    bubble.name,
+                    `${bubble.playCount} ${bubble.playCount === 1 ? 'partida' : 'partidas'} • ${formatPlayDuration(bubble.totalMinutes)}`,
+                    bubble.matches,
+                    '#f59e0b',
+                    [
+                      { label: 'Partidas', value: String(bubble.playCount), color: '#fbbf24' },
+                      { label: 'Tempo Total', value: formatPlayDuration(bubble.totalMinutes), color: '#38bdf8' },
+                    ]
+                  )
+                }
+              />
+            )}
+
             {/* Os mais jogados (Pódio) + Estreias do ano */}
             <div className="retro-two-col-grid">
               {/* Os mais jogados */}
@@ -2107,6 +2146,118 @@ export function RetrospectivaTab({
                 )}
               </div>
             </div>
+
+            {/* Matriz de Rivais (confronto direto e aproveitamento) */}
+            {summary.rivalryMatrix.length > 0 && (
+              <div className="glass-panel retro-card">
+                <div className="retro-card-header-row">
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                      <h3 className="retro-card-title" style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
+                        <Swords size={17} color="#f59e0b" /> Matriz de Rivais
+                      </h3>
+                      <span className="retro-private-pill">🔒 só você vê</span>
+                    </div>
+                    <p className="retro-card-subtitle">
+                      Confronto direto nas mesas de {yearLabel} (partidas com vencedor marcado). Clique em qualquer linha para ver as partidas juntos.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="btn retro-hide-val-btn"
+                    onClick={() => setShowPlayersPrivacy(v => !v)}
+                    title={showPlayersPrivacy ? 'Ocultar nomes dos jogadores' : 'Mostrar nomes dos jogadores'}
+                  >
+                    {showPlayersPrivacy ? <EyeOff size={13} /> : <Eye size={13} />}
+                    <span>{showPlayersPrivacy ? 'Ocultar nomes' : 'Mostrar nomes'}</span>
+                  </button>
+                </div>
+
+                {(summary.nemesis || summary.goldenPartner) && (
+                  <div className="retro-rivalry-highlights">
+                    {summary.nemesis && (
+                      <button
+                        type="button"
+                        className="retro-rivalry-pill nemesis"
+                        onClick={() => handleClickCoPlayer(summary.nemesis!)}
+                      >
+                        <span className="retro-rivalry-kicker">Principal Nêmesis</span>
+                        <strong>
+                          {showPlayersPrivacy ? summary.nemesis.name : 'Jogador #1'}
+                        </strong>
+                        <span>
+                          {summary.nemesis.playerWins} vitórias em {summary.nemesis.matchesWithWinner} confrontos ({summary.nemesis.rivalWinRatePct}%)
+                        </span>
+                      </button>
+                    )}
+
+                    {summary.goldenPartner && (
+                      <button
+                        type="button"
+                        className="retro-rivalry-pill partner"
+                        onClick={() => handleClickCoPlayer(summary.goldenPartner!)}
+                      >
+                        <span className="retro-rivalry-kicker">Parceria de Ouro</span>
+                        <strong>
+                          {showPlayersPrivacy ? summary.goldenPartner.name : 'Jogador #2'}
+                        </strong>
+                        <span>
+                          {summary.goldenPartner.userWinRatePct}% de aproveitamento seu ({summary.goldenPartner.userWinsTogether}/{summary.goldenPartner.matchesWithWinner})
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="retro-rivalry-table-wrap">
+                  <table className="retro-rivalry-table">
+                    <thead>
+                      <tr>
+                        <th>Jogador</th>
+                        <th>Jogos</th>
+                        <th>Suas Vit.</th>
+                        <th>Vit. Rival</th>
+                        <th>Seu Aprov.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(showAllRivals ? summary.rivalryMatrix : summary.rivalryMatrix.slice(0, 8)).map((r, idx) => (
+                        <tr
+                          key={`rival-${r.key}`}
+                          onClick={() => handleClickCoPlayer(r)}
+                          title={`Ver todas as ${r.playCount} partidas com ${showPlayersPrivacy ? r.name : `Jogador #${idx + 1}`}`}
+                        >
+                          <td>
+                            <strong>{showPlayersPrivacy ? r.name : `Jogador #${idx + 1}`}</strong>
+                          </td>
+                          <td>{r.playCount}</td>
+                          <td className="retro-rivalry-win">{r.userWinsTogether}</td>
+                          <td className="retro-rivalry-loss">{r.playerWins}</td>
+                          <td>
+                            <span className="retro-rivalry-rate">
+                              {r.matchesWithWinner > 0 ? `${r.userWinRatePct}%` : '—'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {summary.rivalryMatrix.length > 8 && (
+                  <button
+                    type="button"
+                    className="retro-expand-link"
+                    onClick={() => setShowAllRivals(v => !v)}
+                  >
+                    {showAllRivals
+                      ? 'Mostrar top 8 rivais'
+                      : `Ver todos os ${summary.rivalryMatrix.length} jogadores na matriz`}
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Bônus: Expansões Mais Usadas & Grupos de Jogo */}
             {(summary.topExpansionsPlayed.length > 0 || summary.topGroups.length > 0) && (

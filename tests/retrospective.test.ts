@@ -7,6 +7,7 @@ import {
   getGameMechanicsPt,
   resolveCollectionDates,
 } from '../src/utils/retrospectiveUtils.ts';
+import { computeRetrospectiveBetaData } from '../src/utils/retrospectiveBetaUtils.ts';
 import type { GameData, LudopediaMatch, LudopediaMeProfile } from '../src/types/index.ts';
 
 export async function runRetrospectiveTests(logger: (msg: string) => void): Promise<{ passed: number; failed: number }> {
@@ -338,6 +339,297 @@ export async function runRetrospectiveTests(logger: (msg: string) => void): Prom
       referenceDate: new Date('2026-11-27T12:00:00'),
     });
     assert.equal(retro2025.shelfEndCount, 2);
+  });
+
+  test('Retrospectiva Beta: Ritmo, Comeback, Expansões, Cartas em Escala, Relógio, Solo e Notas Ludopedia', () => {
+    const games: GameData[] = [
+      {
+        id: 'g-1',
+        ludoId: '101',
+        name: 'The White Castle',
+        status: 'Na Coleção',
+        spend: 220,
+        type: 'Base',
+        value: 250,
+        acquiredAt: '2026-01-10',
+        isPlayed: true,
+        isSleeved: true,
+        mechanicsPt: ['Alocação de Trabalhadores'],
+        designers: ['Isra C.'],
+        cardSleeves: {
+          sets: [{ quantity: 80, width: 45, height: 68 }],
+        },
+      },
+      {
+        id: 'g-2',
+        ludoId: '202',
+        name: 'Sky Team',
+        status: 'Na Coleção',
+        spend: 180,
+        type: 'Base',
+        value: 200,
+        acquiredAt: '2025-05-01',
+        isPlayed: true,
+        ludoRating: 9.5,
+        mechanicsPt: ['Cooperativo'],
+        designers: ['Luc Rémond'],
+        noCards: true,
+      },
+      {
+        id: 'g-3',
+        ludoId: '303',
+        name: 'Twilight Struggle',
+        status: 'Na Coleção',
+        spend: 350,
+        type: 'Base',
+        value: 380,
+        acquiredAt: '2025-02-01',
+        isPlayed: true,
+        mechanicsPt: ['Gerenciamento de Mãos'],
+        designers: ['Jason Matthews'],
+      },
+      {
+        id: 'g-4',
+        ludoId: '404',
+        name: 'Voidfall',
+        status: 'Na Coleção',
+        spend: 500,
+        type: 'Base',
+        value: 520,
+        acquiredAt: '2026-03-01',
+        isPlayed: false,
+        sleeveStatus: 'partial',
+        mechanicsPt: ['Gerenciamento de Mãos'],
+      },
+    ];
+
+    const me: LudopediaMeProfile = { id_usuario: 99, usuario: 'Sultan' };
+    const allMatches: LudopediaMatch[] = [
+      {
+        id_partida: 1,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 90,
+        dt_partida: '2025-03-01',
+        descricao: null,
+        jogo: { id_jogo: 202, nm_jogo: 'Sky Team' },
+        jogadores: [
+          { id_partida_jogador: 1, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+          { id_partida_jogador: 2, nome: 'williamfa', id_usuario: 201, fl_vencedor: 0 },
+        ],
+      },
+      {
+        id_partida: 2,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 180,
+        dt_partida: '2025-04-01',
+        descricao: null,
+        jogo: { id_jogo: 303, nm_jogo: 'Twilight Struggle' },
+        jogadores: [
+          { id_partida_jogador: 3, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+          { id_partida_jogador: 4, nome: 'williamfa', id_usuario: 201, fl_vencedor: 0 },
+        ],
+      },
+      {
+        id_partida: 3,
+        qt_partidas: 2,
+        fl_digital: 0,
+        duracao: 120,
+        dt_partida: '2026-02-21',
+        descricao: null,
+        jogo: { id_jogo: 101, nm_jogo: 'The White Castle' },
+        expansoes: [{ id_jogo: 102, nm_jogo: 'The White Castle: Matcha' }],
+        jogadores: [
+          { id_partida_jogador: 5, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+          { id_partida_jogador: 6, nome: 'williamfa', id_usuario: 201, fl_vencedor: 0 },
+        ],
+      },
+      {
+        id_partida: 4,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 60,
+        dt_partida: '2026-02-21',
+        descricao: null,
+        jogo: { id_jogo: 202, nm_jogo: 'Sky Team' },
+        jogadores: [
+          { id_partida_jogador: 7, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+        ],
+      },
+      {
+        id_partida: 5,
+        qt_partidas: 1,
+        fl_digital: 1,
+        duracao: 60,
+        dt_partida: '2026-04-05',
+        descricao: null,
+        jogo: { id_jogo: 999, nm_jogo: 'Spirit Island' },
+        jogadores: [
+          { id_partida_jogador: 8, nome: 'Sultan', id_usuario: 99, fl_vencedor: 0 },
+          { id_partida_jogador: 9, nome: 'Ana', id_usuario: 202, fl_vencedor: 0 },
+        ],
+      },
+    ];
+
+    const beta2026 = computeRetrospectiveBetaData({
+      year: 2026,
+      games,
+      allMatches,
+      me,
+      ludoRatings: [
+        { ludoId: '303', name: 'Twilight Struggle', rating: 10 },
+        { ludoId: '101', name: 'The White Castle', rating: 9 },
+      ],
+      referenceDate: new Date('2026-12-01T12:00:00'),
+    });
+
+    // Ritmo: 12 meses + dia com múltiplos jogos (21/fev com 2 jogos distintos)
+    assert.equal(beta2026.calendarMonths.length, 12);
+    assert.equal(beta2026.calendarMonths[1].playCount, 3); // Fev: 2 + 1
+    assert.equal(beta2026.calendarMonths[3].cumulativePlays, 4); // Abr acumulado: 3 + 1
+    assert.equal(beta2026.multiGameDaysCount, 1);
+    assert.equal(beta2026.topMultiGameDay?.distinctGamesCount, 2);
+    assert.equal(beta2026.weekdayBars[0].shortLabel, 'Dom');
+    assert.equal(beta2026.weekdayBars[0].playCount, 1); // 2026-04-05 é Domingo
+    assert.equal(beta2026.weekdayBars[6].playCount, 3); // 2026-02-21 é Sábado
+
+    // Volta mais esperada: Sky Team voltou em 2026-02-21 após 2025-03-01 (357 dias)
+    assert.equal(beta2026.comeback?.gameName, 'Sky Team');
+    assert.equal(beta2026.comeback?.gapDays, 357);
+
+    // Expansões: 2 de 4 partidas (50%)
+    assert.equal(beta2026.playsWithExpansionCount, 2);
+    assert.equal(beta2026.playsWithExpansionPct, 50);
+    assert.equal(beta2026.expansionsUsed[0].baseGameName, 'The White Castle');
+
+    // Cartas em escala: 2 partidas de White Castle (80 * 2 = 160 cartas) + 1 de Sky Team (noCards=true -> 0 cartas)
+    // Total físicas = 3, com fichas = 3
+    assert.equal(beta2026.cardScale.physicalPlaysTotal, 3);
+    assert.equal(beta2026.cardScale.physicalPlaysWithCardData, 3);
+    assert.equal(beta2026.cardScale.totalCards, 160);
+    assert.equal(beta2026.cardScale.topContributor?.name, 'The White Castle');
+    assert.equal(beta2026.cardScale.topContributor?.pct, 100);
+
+    // Tempo: 120 + 60 + 60 = 240 min = 4h
+    assert.equal(beta2026.timeStats.totalHoursInt, 4);
+    assert.equal(beta2026.timeStats.twoHourNights, 2);
+    assert.equal(beta2026.timeStats.longestPlay?.gameName, 'The White Castle');
+
+    // Mesa: 1 solo (Sky Team só com Sultan) + 1 digital (Spirit Island)
+    assert.equal(beta2026.soloCount, 1);
+    assert.equal(beta2026.base.digitalCount, 1);
+
+    // Estante: 4 itens, 1 não jogado base (Voidfall), 2 sleevados (White Castle + Voidfall), 3 notas (9.5, 10, 9 -> média 9.5)
+    assert.equal(beta2026.ownedGamesCount, 4);
+    assert.equal(beta2026.unplayedBaseCount, 1);
+    assert.equal(beta2026.sleevedCount, 2);
+    assert.equal(beta2026.ratedCount, 3);
+    assert.ok(Math.abs((beta2026.avgRating || 0) - 9.5) < 0.01);
+    assert.equal(beta2026.ownedBasePlayedCount, 2); // White Castle + Sky Team
+    assert.equal(beta2026.leftOutFavorite?.name, 'Twilight Struggle');
+    assert.equal(beta2026.leftOutFavorite?.hadPriorYearPlays, true);
+  });
+
+  test('Matriz de Rivais na Retrospectiva: calcula confrontos, Nêmesis e Parceria de Ouro', () => {
+    const games: GameData[] = [
+      {
+        id: 'g-brass',
+        ludoId: '10',
+        name: 'Brass: Birmingham',
+        status: 'Na Coleção',
+        spend: 400,
+        value: 520,
+        type: 'Base',
+        weight: 3.88,
+        isSleeved: true,
+      },
+      {
+        id: 'g-flip',
+        ludoId: '20',
+        name: 'Flip 7',
+        status: 'Na Coleção',
+        spend: 90,
+        value: 110,
+        type: 'Base',
+        weight: 1.2,
+        isSleeved: false,
+      },
+    ];
+
+    const me: LudopediaMeProfile = { id_usuario: 99, usuario: 'Sultan' };
+    const allMatches: LudopediaMatch[] = [
+      {
+        id_partida: 1,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 120,
+        dt_partida: '2026-01-10',
+        descricao: null,
+        jogo: { id_jogo: 10, nm_jogo: 'Brass: Birmingham' },
+        jogadores: [
+          { id_partida_jogador: 1, nome: 'Sultan', id_usuario: 99, fl_vencedor: 0 },
+          { id_partida_jogador: 2, nome: 'Youkai', id_usuario: 301, fl_vencedor: 1 },
+        ],
+      },
+      {
+        id_partida: 2,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 120,
+        dt_partida: '2026-01-18',
+        descricao: null,
+        jogo: { id_jogo: 10, nm_jogo: 'Brass: Birmingham' },
+        jogadores: [
+          { id_partida_jogador: 3, nome: 'Sultan', id_usuario: 99, fl_vencedor: 0 },
+          { id_partida_jogador: 4, nome: 'Youkai', id_usuario: 301, fl_vencedor: 1 },
+        ],
+      },
+      {
+        id_partida: 3,
+        qt_partidas: 1,
+        fl_digital: 0,
+        duracao: 30,
+        dt_partida: '2026-02-05',
+        descricao: null,
+        jogo: { id_jogo: 20, nm_jogo: 'Flip 7' },
+        jogadores: [
+          { id_partida_jogador: 5, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+          { id_partida_jogador: 6, nome: 'Ana', id_usuario: 302, fl_vencedor: 0 },
+          { id_partida_jogador: 7, nome: 'Bruno', id_usuario: 303, fl_vencedor: 0 },
+          { id_partida_jogador: 8, nome: 'Carla', id_usuario: 304, fl_vencedor: 0 },
+        ],
+      },
+      {
+        id_partida: 4,
+        qt_partidas: 2,
+        fl_digital: 0,
+        duracao: 60,
+        dt_partida: '2026-02-08',
+        descricao: null,
+        jogo: { id_jogo: 20, nm_jogo: 'Flip 7' },
+        jogadores: [
+          { id_partida_jogador: 9, nome: 'Sultan', id_usuario: 99, fl_vencedor: 1 },
+          { id_partida_jogador: 10, nome: 'Ana', id_usuario: 302, fl_vencedor: 0 },
+        ],
+      },
+    ];
+
+    const retro = computeRetrospectiveData({
+      year: 2026,
+      games,
+      allMatches,
+      me,
+      referenceDate: new Date('2026-12-01T12:00:00'),
+    });
+
+    assert.equal(retro.rivalryMatrix.length, 4);
+    assert.equal(retro.nemesis?.name, 'Youkai');
+    assert.equal(retro.nemesis?.playerWins, 2);
+    assert.equal(retro.nemesis?.rivalWinRatePct, 100);
+    assert.equal(retro.goldenPartner?.name, 'Ana');
+    assert.equal(retro.goldenPartner?.userWinRatePct, 100);
+    assert.equal(retro.goldenPartner?.userWinsTogether, 3);
   });
 
   return { passed, failed };

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
-import { Dices, Upload, Trash2, Search, Plus, Settings, DownloadCloud, FileSpreadsheet, PieChart, FileJson, Eye, EyeOff, Zap, X, Layers, Cloud, Sparkles, SlidersHorizontal, Menu } from 'lucide-react';
+import { Dices, Upload, Trash2, Search, Plus, Settings, DownloadCloud, FileSpreadsheet, PieChart, FileJson, Eye, EyeOff, Zap, X, Layers, Cloud, Sparkles, SlidersHorizontal, Menu, Compass } from 'lucide-react';
 import { useAuth } from './contexts/AuthContext';
 import { useCollection } from './hooks/useCollection';
 import { useSleeveStock } from './hooks/useSleeveStock';
@@ -16,6 +16,10 @@ import { HelpModal } from './components/HelpModal';
 import { PlayedStatusChart } from './components/PlayedStatusChart';
 import { SleevesStockTab } from './components/SleevesStockTab';
 import { RetrospectivaTab } from './components/RetrospectivaTab';
+import { RetrospectivaBetaTab } from './components/RetrospectivaBetaTab';
+import { PlaysTab } from './components/PlaysTab';
+import { PlayerProgressBadge } from './components/PlayerProgressBadge';
+import { useLudopediaPlays } from './hooks/useLudopediaPlays';
 import { WhoGoesModal } from './components/WhoGoesModal';
 import type { GameData } from './types';
 import { isGameInCollection } from './utils/sleeveUtils';
@@ -70,7 +74,26 @@ function App() {
     setStock: setSleeveStock,
   } = useSleeveStock(user);
 
-  const [activeMainTab, setActiveMainTab] = useState<'collection' | 'sleeves' | 'retrospective'>('collection');
+  const [activeMainTab, setActiveMainTab] = useState<'collection' | 'sleeves' | 'plays' | 'retrospective' | 'retrospective-beta'>('collection');
+
+  const {
+    matches: ludoMatches,
+    meProfile: ludoMeProfile,
+    isLoading: isLoadingLudoPlays,
+    loadingProgress: ludoPlaysProgress,
+    error: ludoPlaysError,
+    lastSyncedAt: ludoPlaysLastSyncedAt,
+    syncPlays: syncLudoPlays,
+  } = useLudopediaPlays({
+    userId: user?.id,
+    ludoToken,
+    onSyncPlayCounts: syncPlayCounts,
+  });
+
+  const totalPlaysBadgeCount = useMemo(
+    () => ludoMatches.reduce((acc, m) => acc + Math.max(1, Number(m.qt_partidas || 1)), 0),
+    [ludoMatches]
+  );
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('Todos');
   const [typeFilter, setTypeFilter] = useState('Todos');
@@ -383,6 +406,12 @@ function App() {
           </div>
           
           <div className="header-user-controls">
+            <PlayerProgressBadge
+              matches={ludoMatches}
+              ludoToken={ludoToken}
+              isLoading={isLoadingLudoPlays}
+              onOpenSettings={() => setIsSettingsModalOpen(true)}
+            />
             <span 
               className="cloud-badge"
               title="Coleção e estoque sincronizados na nuvem Supabase (ControleBG)" 
@@ -431,9 +460,6 @@ function App() {
             </button>
             <button className="btn" onClick={() => { setIsReportsModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Visualizar gráficos e estatísticas da sua coleção" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'var(--accent)', color: '#fff', borderColor: 'var(--accent)' }}>
               <PieChart size={16} /> Estatísticas
-            </button>
-            <button className="btn" onClick={() => { setIsPlaysReportOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Histórico e relatório completo de partidas da Ludopedia" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem', background: 'rgba(16, 185, 129, 0.15)', borderColor: 'rgba(16, 185, 129, 0.35)', color: '#34d399' }}>
-              <Dices size={16} color="#10b981" /> Partidas
             </button>
             <button className="btn" onClick={() => { setIsSettingsModalOpen(true); setIsMobileHeaderMenuOpen(false); }} title="Ajustar configurações e mapeamento de colunas" style={{ padding: '0.5rem 0.75rem', fontSize: '0.85rem' }}>
               <Settings size={16} /> Configurações
@@ -502,6 +528,14 @@ function App() {
           </span>
         </button>
         <button
+          className={`main-tab-btn ${activeMainTab === 'plays' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('plays')}
+        >
+          <Dices size={18} />
+          <span>Partidas</span>
+          <span className="tab-badge">{totalPlaysBadgeCount}</span>
+        </button>
+        <button
           className={`main-tab-btn ${activeMainTab === 'retrospective' ? 'active' : ''}`}
           onClick={() => setActiveMainTab('retrospective')}
         >
@@ -509,10 +543,33 @@ function App() {
           <span>Retrospectiva</span>
           <span className="tab-badge">{new Date().getFullYear()}</span>
         </button>
+        <button
+          className={`main-tab-btn ${activeMainTab === 'retrospective-beta' ? 'active' : ''}`}
+          onClick={() => setActiveMainTab('retrospective-beta')}
+        >
+          <Compass size={18} />
+          <span>Retrospectiva</span>
+          <span className="tab-badge">Beta</span>
+        </button>
       </div>
 
       <main>
-        {activeMainTab === 'retrospective' ? (
+        {activeMainTab === 'retrospective-beta' ? (
+          <RetrospectivaBetaTab
+            userId={user?.id}
+            username={username}
+            games={games}
+            ludoToken={ludoToken}
+            isBatchUpdating={isBatchUpdating}
+            onBackToCollection={() => setActiveMainTab('collection')}
+            onOpenSettings={() => setIsSettingsModalOpen(true)}
+            onClickGameDetails={handleClickDetails}
+            onSyncPlayCounts={syncPlayCounts}
+            onPatchGamesBatch={patchGamesBatch}
+            onFetchSleeves={fetchSleevesForGames}
+            onEnrichMetadata={(targetGames) => enrichGamesMetadata(targetGames, { includeLudopedia: true })}
+          />
+        ) : activeMainTab === 'retrospective' ? (
           <RetrospectivaTab
             userId={user?.id}
             username={username}
@@ -525,6 +582,21 @@ function App() {
             onSyncPlayCounts={syncPlayCounts}
             onPatchGamesBatch={patchGamesBatch}
             onEnrichMetadata={(targetGames) => enrichGamesMetadata(targetGames, { includeLudopedia: true })}
+          />
+        ) : activeMainTab === 'plays' ? (
+          <PlaysTab
+            matches={ludoMatches}
+            games={games}
+            meProfile={ludoMeProfile}
+            username={username}
+            ludoToken={ludoToken}
+            isLoading={isLoadingLudoPlays}
+            loadingProgress={ludoPlaysProgress}
+            error={ludoPlaysError}
+            lastSyncedAt={ludoPlaysLastSyncedAt}
+            onSyncPlays={syncLudoPlays}
+            onOpenSettings={() => setIsSettingsModalOpen(true)}
+            onClickGameDetails={handleClickDetails}
           />
         ) : activeMainTab === 'sleeves' ? (
           <SleevesStockTab

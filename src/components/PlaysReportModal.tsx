@@ -13,6 +13,7 @@ import {
   formatMatchDate 
 } from '../services/ludopediaService';
 import { PlayerInteractionsModal } from './PlayerInteractionsModal';
+import { GameBubbleChart } from './GameBubbleChart';
 import {
   PLAY_MONTH_OPTIONS,
   extractAvailableMatchYears,
@@ -40,7 +41,7 @@ export function PlaysReportModal({
   ludoToken,
   username,
   onOpenSettings,
-  games: _games = [],
+  games = [],
   onSyncPlayCounts
 }: PlaysReportModalProps) {
   const [matches, setMatches] = useState<LudopediaMatch[]>([]);
@@ -1258,6 +1259,30 @@ export function PlaysReportModal({
               ) : (
                 /* Aba de Rankings & Gráficos */
                 <div className="plays-charts-grid">
+                  {/* Mosaico de Bolhas dos Jogos Jogados */}
+                  <div style={{ gridColumn: '1 / -1' }}>
+                    <GameBubbleChart
+                      matches={filteredMatches}
+                      games={games}
+                      title="Mosaico de Jogos Jogados"
+                      activeScopeLabel={(() => {
+                        const moObj = PLAY_MONTH_OPTIONS.find(m => m.value === selectedMonth);
+                        if (selectedYear === 'todos' && selectedMonth === 'todos') return 'Geral';
+                        if (selectedYear === 'todos' && moObj) return `${moObj.label} (Geral)`;
+                        if (moObj) return `${moObj.label} / ${selectedYear}`;
+                        return selectedYear;
+                      })()}
+                      onSelectBubble={bubble => {
+                        if (bubble.ludoId && availableGames.some(g => g.id === bubble.ludoId)) {
+                          setSelectedGameId(bubble.ludoId);
+                        } else {
+                          setSearchTerm(bubble.name);
+                        }
+                        setActiveTab('matches');
+                      }}
+                    />
+                  </div>
+
                   {/* Top 10 Jogos Mais Jogados */}
                   <div className="glass-panel" style={{ padding: '1.25rem', background: 'rgba(255, 255, 255, 0.02)' }}>
                     <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem', color: '#f8fafc', display: 'flex', alignItems: 'center', gap: '8px' }}>

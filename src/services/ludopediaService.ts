@@ -1085,3 +1085,145 @@ export async function fetchLudopediaGameMetadata(
   }
 }
 
+export interface LudopediaUserRating {
+  ludoId: string;
+  name: string;
+  rating: number;
+  thumb?: string;
+  isOwned?: boolean;
+  isPlayed?: boolean;
+  playCount?: number;
+}
+
+/**
+ * Busca todas as notas pessoais cadastradas pelo usuário na Ludopedia (/colecao?lista=notas).
+ */
+export async function fetchLudopediaUserRatings(token: string): Promise<LudopediaUserRating[]> {
+  const resolvedToken = resolveStoredLudoToken(token);
+  if (!resolvedToken) return [];
+
+  const ratings: LudopediaUserRating[] = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const res = await fetchLudoApi(`/ludo-api/colecao?lista=notas&rows=100&page=${page}`, resolvedToken, 3);
+    if (!res || !res.ok) break;
+
+    try {
+      const json = await res.json();
+      const rawList = Array.isArray(json.colecao) ? json.colecao : [];
+      if (rawList.length === 0) break;
+
+      for (const it of rawList) {
+        if (!it?.id_jogo) continue;
+        const parsedRating = Number(it.vl_nota);
+        if (!Number.isFinite(parsedRating) || parsedRating <= 0) continue;
+
+        ratings.push({
+          ludoId: String(it.id_jogo),
+          name: String(it.nm_jogo || 'Jogo Desconhecido'),
+          rating: parsedRating,
+          thumb: it.thumb || undefined,
+          isOwned: Boolean(it.fl_tem === 1 || it.fl_tem === '1' || it.fl_tem === true),
+          isPlayed: Boolean(it.fl_jogou === 1 || it.fl_jogou === '1' || it.fl_jogou === true),
+          playCount: it.qt_partidas ? Number(it.qt_partidas) : undefined,
+        });
+      }
+
+      const total = Number(json.total) || rawList.length;
+      if (page * 100 >= total || rawList.length < 100) {
+        hasMore = false;
+      } else {
+        page++;
+        await new Promise(r => setTimeout(r, 200));
+      }
+    } catch {
+      break;
+    }
+  }
+
+  return ratings;
+}
+
+export interface LudopediaShelfSnapshotItem {
+  ludoId: string;
+  name: string;
+  status: 'Na Coleção' | 'Vendido';
+  type: string;
+  spend: number;
+  yearPublished?: number;
+  thumbnail?: string;
+  ludoRating?: number;
+  isPlayed: boolean;
+  playCount?: number;
+}
+
+/**
+ * Consulta leve da estante do usuário na Ludopedia (/colecao?lista=colecao e lista=teve)
+ * usada como fallback quando a coleção local ainda não foi importada.
+ */
+export async function fetchLudopediaShelfSnapshot(token: string): Promise<LudopediaShelfSnapshotItem[]> {
+  const resolvedToken = resolveStoredLudoToken(token);
+  if (!resolvedToken) return [];
+
+  const resultMap = new Map<string, LudopediaShelfSnapshotItem>();
+
+  for (const lista of ['colecao', 'teve'] as const) {
+    let page = 1;
+    let hasMore = true;
+
+    while (hasMore) {
+      const res = await fetchLudoApi(`/ludo-api/colecao?lista=${lista}&rows=100&page=${page}`, resolvedToken, 3);
+      if (!res || !res.ok) break;
+
+      try {
+        const json = await res.json();
+        const rawList = Array.isArray(json.colecao) ? json.colecao : [];
+        if (rawList.length === 0) break;
+
+        for (const it of rawList) {
+          if (!it?.id_jogo) continue;
+          const tagged = { ...it, _source_lista: lista };
+          if (!isOwnedInLudopedia(tagged)) continue;
+
+          const ludoId = String(it.id_jogo);
+          const tp = String(it.tp_jogo || '').toLowerCase();
+          const type = tp === 'e' ? 'Expansão' : tp === 'p' ? 'Promo' : tp === 'a' ? 'Acessório' : 'Base';
+          const status: 'Na Coleção' | 'Vendido' = it.fl_tem ? 'Na Coleção' : 'Vendido';
+          const spendRaw = it.vl_custo !== undefined && it.vl_custo !== null ? Number(String(it.vl_custo).replace(',', '.')) : 0;
+          const ratingRaw = it.vl_nota !== undefined && it.vl_nota !== null ? Number(it.vl_nota) : NaN;
+          const isPlayed = parseIsPlayedFromLudo(tagged);
+          const playCount = parsePlayCountFromLudo(tagged);
+
+          const existing = resultMap.get(ludoId);
+          resultMap.set(ludoId, {
+            ludoId,
+            name: String(it.nm_jogo || existing?.name || 'Jogo Desconhecido'),
+            status: existing?.status === 'Na Coleção' ? 'Na Coleção' : status,
+            type: existing?.type || type,
+            spend: Number.isFinite(spendRaw) && spendRaw > 0 ? spendRaw : (existing?.spend || 0),
+            yearPublished: it.ano_publicacao ? parseInt(String(it.ano_publicacao), 10) : existing?.yearPublished,
+            thumbnail: it.thumb || existing?.thumbnail,
+            ludoRating: Number.isFinite(ratingRaw) && ratingRaw > 0 ? ratingRaw : existing?.ludoRating,
+            isPlayed: Boolean(existing?.isPlayed || isPlayed),
+            playCount: playCount ?? existing?.playCount,
+          });
+        }
+
+        const total = Number(json.total) || rawList.length;
+        if (page * 100 >= total || rawList.length < 100) {
+          hasMore = false;
+        } else {
+          page++;
+          await new Promise(r => setTimeout(r, 200));
+        }
+      } catch {
+        break;
+      }
+    }
+  }
+
+  return Array.from(resultMap.values());
+}
+
